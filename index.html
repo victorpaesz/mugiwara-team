@@ -459,10 +459,14 @@ section.tab-section{padding:14px 0 10px;scroll-margin-top:0}
 .editbar{margin:10px 0 2px;padding:10px 12px}
 #saveStatus{margin-top:5px!important}
 .topbar{box-shadow:0 6px 20px rgba(0,0,0,.18)}
-.nav{gap:3px}
-.nav a{cursor:pointer}
+.nav{gap:2px}
+.nav a{cursor:pointer;padding:7px 10px;font-size:13px}
+.topbar-inner{gap:12px}
+.global-search-wrap{flex-basis:220px;max-width:300px}
 .nav a.active{background:#fff;color:#0f172a}
 .bottom-nav a{cursor:pointer}
+[data-tab-link="sync"]{position:relative}
+[data-tab-link="sync"].sync-alert::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:999px;background:#f59e0b}
 .tab-content-start{scroll-margin-top:90px}
 @media(max-width:900px){
   .hero{padding:8px 0 2px}
@@ -653,7 +657,7 @@ span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2d
     <div class="global-results" id="globalResults" role="listbox" aria-label="Resultados da busca global"></div>
   </div>
   <nav class="nav" id="mainNav">
-    <a href="#hero-pool" class="active" data-tab-link="hero-pool">Hero Pool</a><a href="#equipes" data-tab-link="equipes">Equipes</a><a href="#counters" data-tab-link="counters">Counters</a><a href="#ranking" data-tab-link="ranking">Funções</a><a href="#players" data-tab-link="players">Players</a><a href="#draft" data-tab-link="draft">Draft Live</a><a href="#meta" data-tab-link="meta">Meta</a>
+    <a href="#hero-pool" class="active" data-tab-link="hero-pool">Hero Pool</a><a href="#equipes" data-tab-link="equipes">Equipes</a><a href="#counters" data-tab-link="counters">Counters</a><a href="#ranking" data-tab-link="ranking">Funções</a><a href="#players" data-tab-link="players">Players</a><a href="#draft" data-tab-link="draft">Draft Live</a><a href="#meta" data-tab-link="meta">Meta</a><a href="#sync" data-tab-link="sync">Sync</a>
   </nav>
 </div></header>
 
@@ -662,52 +666,6 @@ span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2d
     <h1>Mugiwara Team Picks <span>— Dota 2</span></h1>
     <p>Hero pool, scouting, counters, notas por função, players e o meta ao vivo — tudo <strong>editável direto, estilo planilha</strong>: clique num herói para trocar, num espaço vazio para adicionar, e digite as notas nas células. Toda mudança aparece na hora nas outras abas e <strong>salva automaticamente</strong>.</p>
     <div class="stats-row" id="statsRow"></div>
-    <div class="editbar" id="editbar">
-      <button class="ebtn on" id="editToggle" type="button" aria-pressed="true">✔ Edição ativa — ocultar controles</button>
-      <button class="ebtn" id="exportBtn" type="button">⬇ Exportar dados (JSON)</button>
-      <button class="ebtn" id="importBtn" type="button">⬆ Importar dados (JSON)</button>
-      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
-      <button class="ebtn danger" id="resetBtn" type="button">↺ Restaurar dados originais</button>
-      <p>A edição fica <strong>sempre ligada</strong>. O primeiro botão só oculta os controles para uma visualização limpa. As edições são <strong>salvas automaticamente neste navegador</strong> (neste aparelho); exportar gera um backup para importar em outro navegador/aparelho.</p>
-    </div>
-    <p id="saveStatus" style="color:var(--muted);font-size:12.5px;margin:8px 2px 0"></p>
-    <div class="sync-card" id="syncPanel">
-      <h3>☁ Sincronização entre aparelhos (GitHub)</h3>
-      <p>Sem sincronização, suas edições ficam <strong>só neste navegador/aparelho</strong>. Conectando um repositório de dados do GitHub, o PC e o celular passam a enxergar os <strong>mesmos dados</strong>: salvou aqui, o outro aparelho baixa ao abrir/focar a página; salvou lá, este baixa — com proteção contra conflito (nunca sobrescreve em silêncio).</p>
-      <p class="sync-status" id="syncStatus">Desconectado — o site está salvando só neste aparelho, como sempre.</p>
-      <p id="syncLast" style="margin:2px 0 0"></p>
-      <div class="sync-grid">
-        <div><label for="syncOwner">Dono (usuário GitHub)</label><input id="syncOwner" type="text" value="victorpaesz" autocomplete="off" spellcheck="false"></div>
-        <div><label for="syncRepo">Repositório de dados</label><input id="syncRepo" type="text" value="mugiwara-data" autocomplete="off" spellcheck="false"></div>
-        <div><label for="syncPath">Arquivo</label><input id="syncPath" type="text" value="data.json" autocomplete="off" spellcheck="false"></div>
-      </div>
-      <label for="syncToken" style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Token fine-grained (fica só neste aparelho)</label>
-      <input class="sync-token" id="syncToken" type="password" placeholder="github_pat_… — colado aqui, guardado somente no localStorage deste aparelho" autocomplete="off" spellcheck="false">
-      <div class="sync-actions">
-        <button class="ebtn on" id="syncConnect" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">🔗 Conectar</button>
-        <button class="ebtn" id="syncNow" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">↻ Sincronizar agora</button>
-        <button class="ebtn" id="syncDownloadBackup" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">⬇ Baixar backup</button>
-        <button class="ebtn danger" id="syncDisconnect" type="button" style="border:1px solid rgba(248,113,113,.6);background:var(--surface2);color:var(--red);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Desconectar</button>
-      </div>
-      <div class="sync-conflict" id="syncConflict">
-        <p style="margin-top:0"><strong>⚠ Conflito:</strong> <span id="syncConflictText"></span></p>
-        <div class="sync-actions" style="margin-top:6px">
-          <button class="ebtn on" id="syncKeepLocal" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Manter este aparelho (enviar por cima)</button>
-          <button class="ebtn" id="syncTakeRemote" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Baixar o remoto (substituir este)</button>
-        </div>
-      </div>
-      <details>
-        <summary>Como configurar (passo a passo)</summary>
-        <ol>
-          <li>No GitHub, crie um repositório <b>privado</b> chamado <code>mugiwara-data</code> (pode ser outro nome — ajuste o campo acima). <b>Não use repositório público:</b> em repo público, qualquer pessoa consegue ler o seu <code>data.json</code>. Privado é o recomendado.</li>
-          <li>Crie um <b>token fine-grained</b>: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Em <b>Repository access</b>, escolha <b>Only select repositories</b> e selecione só o <code>mugiwara-data</code>. Em <b>Permissions → Repository permissions → Contents</b>, marque <b>Read and write</b>. Gere e copie o token.</li>
-          <li>Cole o token no campo acima <b>em cada aparelho</b> (PC e celular) e toque em <b>Conectar</b>. O token fica guardado <b>somente no localStorage daquele aparelho</b> — ele nunca entra no código do site nem no JSON exportado.</li>
-          <li>Ao conectar: se o <code>data.json</code> não existir no repo, ele é criado com os dados deste aparelho; se já existir, os dados do GitHub são aplicados aqui — e um <b>backup local prévio</b> é guardado (botão “Baixar backup”).</li>
-          <li>Depois disso: toda edição salva localmente na hora e é <b>enviada automaticamente</b> (com alguns segundos de espera); ao abrir ou voltar para a página, o site <b>verifica a versão remota</b>. Se os dois aparelhos editarem ao mesmo tempo, aparece o aviso de <b>conflito</b> aqui em cima para você escolher qual versão fica.</li>
-        </ol>
-      </details>
-    </div>
-
   </div>
 
   <section id="hero-pool" class="tab-section active" data-tab="hero-pool">
@@ -919,6 +877,55 @@ span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2d
     </div>
   </section>
 
+  <section id="sync" class="tab-section" data-tab="sync">
+    <div class="sec-head"><div><h2>Sync — dados e sincronização</h2><p>Backup, importação, restauração e a sincronização entre aparelhos (GitHub) — tudo aqui, fora das abas de jogo.</p></div></div>
+    <div class="editbar" id="editbar">
+      <button class="ebtn on" id="editToggle" type="button" aria-pressed="true">✔ Edição ativa — ocultar controles</button>
+      <button class="ebtn" id="exportBtn" type="button">⬇ Exportar dados (JSON)</button>
+      <button class="ebtn" id="importBtn" type="button">⬆ Importar dados (JSON)</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+      <button class="ebtn danger" id="resetBtn" type="button">↺ Restaurar dados originais</button>
+      <p>A edição fica <strong>sempre ligada</strong>. O primeiro botão só oculta os controles para uma visualização limpa. As edições são <strong>salvas automaticamente neste navegador</strong> (neste aparelho); exportar gera um backup para importar em outro navegador/aparelho.</p>
+    </div>
+    <p id="saveStatus" style="color:var(--muted);font-size:12.5px;margin:8px 2px 0"></p>
+    <div class="sync-card" id="syncPanel">
+      <h3>☁ Sincronização entre aparelhos (GitHub)</h3>
+      <p>Sem sincronização, suas edições ficam <strong>só neste navegador/aparelho</strong>. Conectando um repositório de dados do GitHub, o PC e o celular passam a enxergar os <strong>mesmos dados</strong>: salvou aqui, o outro aparelho baixa ao abrir/focar a página; salvou lá, este baixa — com proteção contra conflito (nunca sobrescreve em silêncio).</p>
+      <p class="sync-status" id="syncStatus">Desconectado — o site está salvando só neste aparelho, como sempre.</p>
+      <p id="syncLast" style="margin:2px 0 0"></p>
+      <div class="sync-grid">
+        <div><label for="syncOwner">Dono (usuário GitHub)</label><input id="syncOwner" type="text" value="victorpaesz" autocomplete="off" spellcheck="false"></div>
+        <div><label for="syncRepo">Repositório de dados</label><input id="syncRepo" type="text" value="mugiwara-data" autocomplete="off" spellcheck="false"></div>
+        <div><label for="syncPath">Arquivo</label><input id="syncPath" type="text" value="data.json" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <label for="syncToken" style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Token fine-grained (fica só neste aparelho)</label>
+      <input class="sync-token" id="syncToken" type="password" placeholder="github_pat_… — colado aqui, guardado somente no localStorage deste aparelho" autocomplete="off" spellcheck="false">
+      <div class="sync-actions">
+        <button class="ebtn on" id="syncConnect" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">🔗 Conectar</button>
+        <button class="ebtn" id="syncNow" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">↻ Sincronizar agora</button>
+        <button class="ebtn" id="syncDownloadBackup" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">⬇ Baixar backup</button>
+        <button class="ebtn danger" id="syncDisconnect" type="button" style="border:1px solid rgba(248,113,113,.6);background:var(--surface2);color:var(--red);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Desconectar</button>
+      </div>
+      <div class="sync-conflict" id="syncConflict">
+        <p style="margin-top:0"><strong>⚠ Conflito:</strong> <span id="syncConflictText"></span></p>
+        <div class="sync-actions" style="margin-top:6px">
+          <button class="ebtn on" id="syncKeepLocal" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Manter este aparelho (enviar por cima)</button>
+          <button class="ebtn" id="syncTakeRemote" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Baixar o remoto (substituir este)</button>
+        </div>
+      </div>
+      <details>
+        <summary>Como configurar (passo a passo)</summary>
+        <ol>
+          <li>No GitHub, crie um repositório <b>privado</b> chamado <code>mugiwara-data</code> (pode ser outro nome — ajuste o campo acima). <b>Não use repositório público:</b> em repo público, qualquer pessoa consegue ler o seu <code>data.json</code>. Privado é o recomendado.</li>
+          <li>Crie um <b>token fine-grained</b>: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Em <b>Repository access</b>, escolha <b>Only select repositories</b> e selecione só o <code>mugiwara-data</code>. Em <b>Permissions → Repository permissions → Contents</b>, marque <b>Read and write</b>. Gere e copie o token.</li>
+          <li>Cole o token no campo acima <b>em cada aparelho</b> (PC e celular) e toque em <b>Conectar</b>. O token fica guardado <b>somente no localStorage daquele aparelho</b> — ele nunca entra no código do site nem no JSON exportado.</li>
+          <li>Ao conectar: se o <code>data.json</code> não existir no repo, ele é criado com os dados deste aparelho; se já existir, os dados do GitHub são aplicados aqui — e um <b>backup local prévio</b> é guardado (botão “Baixar backup”).</li>
+          <li>Depois disso: toda edição salva localmente na hora e é <b>enviada automaticamente</b> (com alguns segundos de espera); ao abrir ou voltar para a página, o site <b>verifica a versão remota</b>. Se os dois aparelhos editarem ao mesmo tempo, aparece o aviso de <b>conflito</b> aqui em cima para você escolher qual versão fica.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
   <footer>Mugiwara Team Picks • Feito a partir da planilha Mugiwara Team Picks (Dota 2) — Hero Pool, Equipes, Counters, Listas, Players, Drafts e Meta (OpenDota ao vivo + snapshot Dota2ProTracker). Retratos oficiais dos heróis (Valve/Steam), incluídos no próprio site.</footer>
 </div>
 
@@ -930,6 +937,7 @@ span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2d
   <a href="#players" data-tab-link="players"><span>👤</span>Players</a>
   <a href="#draft" data-tab-link="draft"><span>🎯</span>Draft</a>
   <a href="#meta" data-tab-link="meta"><span>📊</span>Meta</a>
+  <a href="#sync" data-tab-link="sync"><span>☁</span>Sync</a>
 </nav>
 
 <div class="picker-overlay" id="pickerOverlay" role="dialog" aria-modal="true" aria-label="Escolher herói">
@@ -1949,7 +1957,7 @@ document.getElementById("toggleTimerBtn").addEventListener("click",function(){
 });
 
 // ===== SPA Tabs (hash + localStorage, sem recarregar) =====
-var TAB_IDS=["hero-pool","equipes","counters","ranking","players","draft","meta"];
+var TAB_IDS=["hero-pool","equipes","counters","ranking","players","draft","meta","sync"];
 var TAB_LS_KEY="mugiwara-team-picks-active-tab";
 var currentTab="hero-pool";
 function isValidTab(id){return TAB_IDS.indexOf(id)>-1;}
@@ -2533,6 +2541,7 @@ function syncSaveState(extra){
 function setSyncStatus(msg,cls){
   var el=document.getElementById("syncStatus"); if(!el)return;
   el.textContent=msg; el.className="sync-status"+(cls?" "+cls:"");
+  document.querySelectorAll('[data-tab-link="sync"]').forEach(function(a){a.classList.toggle("sync-alert",cls==="conflict"||cls==="err");});
   var last=document.getElementById("syncLast");
   if(last){ var st={}; try{ st=JSON.parse(localStorage.getItem(SYNC_STATE_KEY)||"{}"); }catch(e){} last.textContent=st.lastSync?("Última sincronização: "+st.lastSync):""; }
 }
