@@ -547,6 +547,100 @@ section.tab-section{padding:14px 0 10px;scroll-margin-top:0}
 .meta-high p{margin:5px 0;font-size:13.5px}
 @media(max-width:900px){.meta-high-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.meta-high-grid{grid-template-columns:1fr}.meta-table{min-width:500px}}
+
+/* ===== Ficha do herói / botão info / Analisador / Sync / Scouting ===== */
+.info-btn{display:inline-grid;place-items:center;width:19px;height:19px;min-height:19px;border-radius:999px;border:1.5px solid var(--teal);background:var(--teal-soft);color:var(--teal);font-size:11px;font-weight:900;font-style:italic;font-family:Georgia,serif;line-height:1;cursor:pointer;padding:0;flex-shrink:0;vertical-align:middle}
+.info-btn:hover{background:var(--teal);color:#fff}
+span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2dd4bf}
+.hero-tile .info-btn{position:absolute;top:4px;right:4px;z-index:3;width:20px;height:20px}
+.suggest-chip .info-btn{margin-left:2px}
+.hs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:260;display:none;align-items:flex-end;justify-content:center;padding:0}
+.hs-overlay.open{display:flex}
+.hs-sheet{background:var(--surface);color:var(--text);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;border:1px solid var(--line)}
+@media(min-width:700px){.hs-overlay{align-items:center;padding:18px}.hs-sheet{border-radius:18px}}
+.hs-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.hs-head h3{font-size:22px}
+.hs-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.hs-close{margin-left:auto;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+.hs-sec{margin-top:16px}
+.hs-sec h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.hs-chip{font-size:12.5px;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;display:inline-flex;gap:6px;align-items:center}
+.hs-note{font-size:13.5px;color:var(--muted);margin:0}
+.hs-links{display:flex;flex-wrap:wrap;gap:8px}
+.hs-table{width:100%;border-collapse:collapse;font-size:13px}
+.hs-table th,.hs-table td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.hs-table th:first-child,.hs-table td:first-child{text-align:left}
+.hs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Analisador */
+.analyzer{margin-top:16px;background:linear-gradient(180deg,#171a20,#0f1115);color:#e5e7eb;border-radius:18px;padding:18px;border:1px solid #2b303c}
+.analyzer h3{color:#fff;font-size:19px}
+.analyzer .an-sub{color:#9aa3b2;font-size:13px;margin:4px 0 12px}
+.an-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.an-team{background:#0b0d10;border:1px solid #333a47;border-radius:12px;padding:10px 12px;font-size:13px;min-width:0}
+.an-team h4{margin:0 0 6px;font-size:14px;color:#fff}
+.an-team.r{border-top:3px solid #84cc16}.an-team.d{border-top:3px solid #ef4444}
+.an-team p{margin:3px 0;color:#c3cad6}
+.an-team .good{color:#a3e635}.an-team .bad{color:#fca5a5}.an-team .warn{color:#fbbf24}
+.an-rows{display:flex;flex-direction:column;gap:5px}
+.an-row{display:grid;grid-template-columns:86px 1fr 34px 10px 34px 1fr;gap:7px;align-items:center;font-size:12px}
+.an-row .cat{font-weight:800;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-row .val{font-family:"Sora";font-weight:800;text-align:center;color:#fff}
+.an-row .val.dim{color:#5b6472}
+.an-bar{height:9px;background:#262b35;border-radius:999px;overflow:hidden;display:flex}
+.an-bar i{display:block;height:100%;border-radius:999px}
+.an-bar.right{justify-content:flex-end}
+.an-bar .ba{background:linear-gradient(90deg,#4d7c0f,#84cc16)}
+.an-bar .bb{background:linear-gradient(90deg,#ef4444,#991b1b)}
+.an-mid{width:2px;height:14px;background:#394050;justify-self:center}
+.an-sugg{margin-top:14px;background:#171208;border:1px solid #574412;border-radius:12px;padding:12px}
+.an-sugg h4{margin:0 0 4px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#fbbf24}
+.an-sugg .an-sugg-sub{font-size:12.5px;color:#d6c48a;margin:0 0 8px}
+.an-sugg-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(245,158,11,.25)}
+.an-sugg-row:last-child{border-bottom:0}
+.an-sugg-row .sg-main{flex:1;min-width:0}
+.an-sugg-row .sg-name{font-weight:800;color:#fff;font-size:13.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.an-sugg-row .sg-why{font-size:12.5px;color:#d6c48a;margin-top:2px;line-height:1.45}
+.an-use{border:1px solid #f59e0b;background:#f59e0b;color:#111;border-radius:999px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:34px}
+@media(max-width:640px){.an-teams{grid-template-columns:1fr}.an-row{grid-template-columns:70px 1fr 28px 6px 28px 1fr;gap:5px;font-size:11px}}
+/* Sync */
+.sync-card{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left}
+.sync-card h3{font-size:16px;margin:0 0 4px}
+.sync-card p{font-size:13px;color:var(--muted);margin:4px 0}
+.sync-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sync-grid label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block}
+.sync-grid input,.sync-token{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:14px;margin-top:4px;min-height:38px}
+.sync-token{margin:0 0 10px}
+.sync-status{font-weight:800;font-size:13.5px}
+.sync-status.ok{color:var(--teal)}.sync-status.err{color:var(--red)}.sync-status.busy{color:var(--amber)}.sync-status.conflict{color:var(--amber)}
+.sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sync-conflict{display:none;margin-top:12px;background:var(--amber-soft);border:1px solid var(--amber);border-radius:12px;padding:12px}
+.sync-conflict.open{display:block}
+.sync-conflict p{color:var(--text)}
+.sync-card details{margin-top:10px}
+.sync-card summary{cursor:pointer;font-weight:800;font-size:13.5px;min-height:36px;padding:6px 0}
+.sync-card ol{margin:6px 0;padding-left:20px;font-size:13.5px;color:var(--muted)}
+.sync-card ol b{color:var(--text)}
+.sync-card code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
+@media(max-width:640px){.sync-grid{grid-template-columns:1fr}}
+/* Scouting */
+.scout-card{margin-bottom:16px;text-align:left}
+.scout-card h3{margin-bottom:4px}
+.scout-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.scout-row input,.scout-row select{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:14px;min-height:40px}
+.scout-row input{flex:1 1 180px}
+.scout-btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;min-height:38px}
+.scout-btn.primary{background:#A3E635;color:#111;border-color:#A3E635}
+.scout-status{font-size:13px;color:var(--muted);margin:6px 0}
+.scout-status.err{color:var(--red);font-weight:700}
+.scout-status.ok{color:var(--teal);font-weight:700}
+.scout-result{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;color:var(--text);margin-bottom:6px;font-size:13.5px}
+.scout-result:hover{border-color:var(--teal)}
+.scout-result small{color:var(--muted);margin-left:auto;text-align:right}
+.scout-table{width:100%;border-collapse:collapse;font-size:13px;min-width:430px}
+.scout-table th,.scout-table td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.scout-table th:first-child,.scout-table td:first-child{text-align:left}
+
 </style>
 </head>
 <body>
@@ -577,6 +671,43 @@ section.tab-section{padding:14px 0 10px;scroll-margin-top:0}
       <p>A edição fica <strong>sempre ligada</strong>. O primeiro botão só oculta os controles para uma visualização limpa. As edições são <strong>salvas automaticamente neste navegador</strong> (neste aparelho); exportar gera um backup para importar em outro navegador/aparelho.</p>
     </div>
     <p id="saveStatus" style="color:var(--muted);font-size:12.5px;margin:8px 2px 0"></p>
+    <div class="sync-card" id="syncPanel">
+      <h3>☁ Sincronização entre aparelhos (GitHub)</h3>
+      <p>Sem sincronização, suas edições ficam <strong>só neste navegador/aparelho</strong>. Conectando um repositório de dados do GitHub, o PC e o celular passam a enxergar os <strong>mesmos dados</strong>: salvou aqui, o outro aparelho baixa ao abrir/focar a página; salvou lá, este baixa — com proteção contra conflito (nunca sobrescreve em silêncio).</p>
+      <p class="sync-status" id="syncStatus">Desconectado — o site está salvando só neste aparelho, como sempre.</p>
+      <p id="syncLast" style="margin:2px 0 0"></p>
+      <div class="sync-grid">
+        <div><label for="syncOwner">Dono (usuário GitHub)</label><input id="syncOwner" type="text" value="victorpaesz" autocomplete="off" spellcheck="false"></div>
+        <div><label for="syncRepo">Repositório de dados</label><input id="syncRepo" type="text" value="mugiwara-data" autocomplete="off" spellcheck="false"></div>
+        <div><label for="syncPath">Arquivo</label><input id="syncPath" type="text" value="data.json" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <label for="syncToken" style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Token fine-grained (fica só neste aparelho)</label>
+      <input class="sync-token" id="syncToken" type="password" placeholder="github_pat_… — colado aqui, guardado somente no localStorage deste aparelho" autocomplete="off" spellcheck="false">
+      <div class="sync-actions">
+        <button class="ebtn on" id="syncConnect" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">🔗 Conectar</button>
+        <button class="ebtn" id="syncNow" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">↻ Sincronizar agora</button>
+        <button class="ebtn" id="syncDownloadBackup" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">⬇ Baixar backup</button>
+        <button class="ebtn danger" id="syncDisconnect" type="button" style="border:1px solid rgba(248,113,113,.6);background:var(--surface2);color:var(--red);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Desconectar</button>
+      </div>
+      <div class="sync-conflict" id="syncConflict">
+        <p style="margin-top:0"><strong>⚠ Conflito:</strong> <span id="syncConflictText"></span></p>
+        <div class="sync-actions" style="margin-top:6px">
+          <button class="ebtn on" id="syncKeepLocal" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Manter este aparelho (enviar por cima)</button>
+          <button class="ebtn" id="syncTakeRemote" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Baixar o remoto (substituir este)</button>
+        </div>
+      </div>
+      <details>
+        <summary>Como configurar (passo a passo)</summary>
+        <ol>
+          <li>No GitHub, crie um repositório <b>privado</b> chamado <code>mugiwara-data</code> (pode ser outro nome — ajuste o campo acima). <b>Não use repositório público:</b> em repo público, qualquer pessoa consegue ler o seu <code>data.json</code>. Privado é o recomendado.</li>
+          <li>Crie um <b>token fine-grained</b>: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Em <b>Repository access</b>, escolha <b>Only select repositories</b> e selecione só o <code>mugiwara-data</code>. Em <b>Permissions → Repository permissions → Contents</b>, marque <b>Read and write</b>. Gere e copie o token.</li>
+          <li>Cole o token no campo acima <b>em cada aparelho</b> (PC e celular) e toque em <b>Conectar</b>. O token fica guardado <b>somente no localStorage daquele aparelho</b> — ele nunca entra no código do site nem no JSON exportado.</li>
+          <li>Ao conectar: se o <code>data.json</code> não existir no repo, ele é criado com os dados deste aparelho; se já existir, os dados do GitHub são aplicados aqui — e um <b>backup local prévio</b> é guardado (botão “Baixar backup”).</li>
+          <li>Depois disso: toda edição salva localmente na hora e é <b>enviada automaticamente</b> (com alguns segundos de espera); ao abrir ou voltar para a página, o site <b>verifica a versão remota</b>. Se os dois aparelhos editarem ao mesmo tempo, aparece o aviso de <b>conflito</b> aqui em cima para você escolher qual versão fica.</li>
+        </ol>
+      </details>
+    </div>
+
   </div>
 
   <section id="hero-pool" class="tab-section active" data-tab="hero-pool">
@@ -602,6 +733,39 @@ section.tab-section{padding:14px 0 10px;scroll-margin-top:0}
 
   <section id="equipes" class="tab-section" data-tab="equipes">
     <div class="sec-head"><div><h2>Equipes — Scouting</h2><p>Picks por função de cada equipe analisada. O <b style="color:var(--red)">!</b> marca destaque. Cadastre equipes, picks e notas direto aqui — salva na hora.</p></div></div>
+        <div class="card scout-card" id="scoutPanel">
+      <h3>⚡ Scouting rápido — OpenDota</h3>
+      <p style="color:var(--muted);font-size:13.5px;margin:0">Busque um jogador pelo nome ou pelo <b>account_id</b>, veja os heróis mais jogados dele e importe os principais para uma equipe — sem apagar nada do que já existe. Também dá para puxar uma <b>equipe inteira</b> pelo <b>team_id</b> do OpenDota. Perfis sem partidas públicas ou com dados não expostos voltam vazios — o site avisa em vez de inventar.</p>
+      <div class="scout-row">
+        <input id="scoutQuery" type="search" placeholder="Buscar jogador pelo nome (ex.: Yatoro, Dendi…)" aria-label="Buscar jogador pelo nome">
+        <button class="scout-btn primary" id="scoutSearchBtn" type="button">Buscar por nome</button>
+      </div>
+      <div class="scout-row">
+        <input id="scoutAccountId" type="text" inputmode="numeric" placeholder="Ou cole o account_id / SteamID numérico" aria-label="Account ID do jogador">
+        <button class="scout-btn" id="scoutIdBtn" type="button">Buscar por ID</button>
+      </div>
+      <div class="scout-row">
+        <input id="scoutTeamId" type="text" inputmode="numeric" placeholder="team_id de uma equipe no OpenDota (ex.: 1838315 = Team Secret)" aria-label="Team ID da equipe">
+        <button class="scout-btn" id="scoutTeamBtn" type="button">Buscar equipe</button>
+        <button class="scout-btn primary" id="scoutCreateTeam" type="button" style="display:none">+ Criar equipe no scouting com estes heróis</button>
+      </div>
+      <p class="scout-status" id="scoutStatus">Nenhuma busca ainda — os resultados aparecem aqui.</p>
+      <div id="scoutResults"></div>
+      <div id="scoutHeroes"></div>
+      <div class="scout-row" style="border-top:1px dashed var(--line);padding-top:12px;margin-top:12px">
+        <input id="scoutPlayerName" type="text" placeholder="Nome do jogador/equipe carregado" aria-label="Nome para salvar como player" style="flex:1 1 160px">
+        <select id="scoutTargetTeam" aria-label="Equipe de destino"></select>
+        <select id="scoutTargetCol" aria-label="Função de destino">
+          <option value="0">Carry</option><option value="1">Mid</option><option value="2">Offlane</option><option value="3">Soft Support</option><option value="4">Hard Support</option>
+        </select>
+        <select id="scoutTopN" aria-label="Quantos heróis importar">
+          <option value="5">Top 5</option><option value="8">Top 8</option><option value="10">Top 10</option>
+        </select>
+        <button class="scout-btn primary" id="scoutImportBtn" type="button">⬇ Importar para a equipe</button>
+        <button class="scout-btn" id="scoutAddPlayerBtn" type="button">👤 Salvar como player de referência</button>
+      </div>
+      <p style="color:var(--muted);font-size:12.5px;margin:0">Fonte: API pública do OpenDota (<code>api.opendota.com</code>) — busca, perfil, heróis do jogador e dados da equipe. Importar só <b>adiciona</b> heróis que ainda não estão na coluna escolhida.</p>
+    </div>
     <div class="team-tabs" id="teamTabs"></div>
     <div id="teamsWrap"></div>
     <button class="addbtn ed" id="addTeamBtn" type="button" style="max-width:320px">+ Nova equipe</button>
@@ -712,6 +876,8 @@ section.tab-section{padding:14px 0 10px;scroll-margin-top:0}
         </div>
       </div>
     </div>
+  
+    <div class="analyzer" id="draftAnalyzer"></div>
   </section>
 
 
@@ -788,6 +954,9 @@ section.tab-section{padding:14px 0 10px;scroll-margin-top:0}
       <button class="ebtn" id="confirmYes" type="button" style="border:1px solid #dc2626;background:#dc2626;color:#fff;padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Confirmar</button>
     </div>
   </div>
+</div>
+<div class="hs-overlay" id="heroSheetOverlay" role="dialog" aria-modal="true" aria-label="Ficha completa do herói">
+  <div class="hs-sheet"><div id="heroSheetBody"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -2057,5 +2226,629 @@ document.getElementById("saveStatus").textContent="✓ Edição sempre ativa —
 // Re-apply active tab after renders (renders don't touch tab classes, but keep state consistent)
 activateTab(currentTab,{push:false,focusTop:false});
 </script>
+<script>
+// ============================================================
+// NOVOS RECURSOS: Ficha do herói • Analisador de draft •
+// Sincronização via GitHub • Scouting rápido via OpenDota
+// (sem compartilhamento de draft por link)
+// ============================================================
+function rankEntryFor(name){
+  var k=norm(canon(name));
+  for(var i=0;i<DATA.ranking.length;i++){ if(norm(canon(DATA.ranking[i].n))===k)return DATA.ranking[i]; }
+  return null;
+}
+function poolInfoFor(name){
+  var k=norm(canon(name)), out=[];
+  DATA.pool.forEach(function(t){ t.roles.forEach(function(r){ r.heroes.forEach(function(h){ if(norm(canon(h.n))===k)out.push({tier:t.id,role:r.role,tag:h.t||""}); }); }); });
+  return out;
+}
+function allPoolTierMap(){
+  var m={}, pri={S:4,A:3,B:2,Polir:1};
+  DATA.pool.forEach(function(t){ t.roles.forEach(function(r){ r.heroes.forEach(function(h){ var k=norm(canon(h.n)); if(!m[k]||pri[t.id]>pri[m[k].tier])m[k]={tier:t.id,role:r.role}; }); }); });
+  return m;
+}
+function d2ptBestFor(name){
+  var k=norm(canon(name)), best=null;
+  if(typeof D2PT_POS==="undefined")return null;
+  D2PT_POS.forEach(function(pos){ pos.rows.forEach(function(r){ if(norm(canon(r[0]))===k){ if(!best||r[3]>best.rating)best={pos:pos.label,matches:r[1],tier:r[2],rating:r[3],wr:r[4],contest:r[5]}; } }); });
+  return best;
+}
+function odStatsFor(name){
+  var src=null;
+  try{ src=(typeof metaData!=="undefined"&&metaData)?metaData:null; }catch(e){}
+  if(!src){ try{ var c=metaCacheRead(); if(c)src=c.data; }catch(e2){} }
+  if(!src)return null;
+  var k=norm(canon(name)), found=null;
+  src.forEach(function(h){ if(norm(canon(h.localized_name||""))===k)found=h; });
+  if(!found)return null;
+  var p=0,w=0,i; for(i=1;i<=8;i++){ p+=(found[i+"_pick"]||0); w+=(found[i+"_win"]||0); }
+  return {picks:p,wins:w,wr:p>0?(w/p*100):null,proPick:found.pro_pick||0,proWin:found.pro_win||0,proBan:found.pro_ban||0,proWr:(found.pro_pick>0)?(found.pro_win/found.pro_pick*100):null};
+}
+function fmtDateBR(ts){
+  try{ var d=new Date(ts); if(isNaN(d.getTime()))return "—"; return d.toLocaleDateString("pt-BR"); }catch(e){ return "—"; }
+}
+
+// ---------- Ficha completa do herói ----------
+function openHeroSheet(rawName){
+  var name=canon(rawName);
+  var ov=document.getElementById("heroSheetOverlay"), body=document.getElementById("heroSheetBody");
+  if(!ov||!body)return;
+  var attr=(typeof HERO_ATTR!=="undefined"&&HERO_ATTR[name])?({"str":"Força","agi":"Agilidade","int":"Inteligência","uni":"Universal"}[HERO_ATTR[name]]||""):"";
+  var html='<div class="hs-head">'+faceHTML(name,"lg")+'<div><h3>'+esc(name)+'</h3><p>'+(attr?esc(attr)+" • ":"")+'Ficha completa — pool, notas, counters, meta e onde ele aparece no site</p></div><button type="button" class="hs-close" id="heroSheetClose">Fechar ✕</button></div>';
+  // Hero Pool
+  var pool=poolInfoFor(name);
+  html+='<div class="hs-sec"><h4>Hero Pool</h4>';
+  if(pool.length){ html+='<div class="hs-chips">'+pool.map(function(p){ return '<span class="hs-chip">Tier '+esc(p.tier)+' • '+esc(p.role)+(p.tag?' • '+(p.tag==="B"?"Blind":"Flex"):"")+'</span>'; }).join("")+'</div>'; }
+  else html+='<p class="hs-note">Não está na Hero Pool no momento.</p>';
+  var flexHits=[];
+  DATA.flex.forEach(function(g){ g.heroes.forEach(function(h){ if(norm(canon(h.n))===norm(name))flexHits.push(g.title+(h.t?" ("+(h.t==="B"?"Blind":"Flex")+")":"")); }); });
+  var comboHits=[];
+  DATA.combos.forEach(function(c,ci){ var has=c.heroes.some(function(h){return norm(canon(h.n))===norm(name);}); if(has){ var partners=c.heroes.filter(function(h){return norm(canon(h.n))!==norm(name);}).map(function(h){return h.n;}); comboHits.push("Combo "+(ci+1)+(partners.length?": com "+partners.join(", "):" (solo)")+(c.note?" — "+c.note:"")); } });
+  if(flexHits.length||comboHits.length){
+    html+='<div class="hs-chips" style="margin-top:6px">'+flexHits.map(function(f){return '<span class="hs-chip">Flex/Blind: '+esc(f)+'</span>';}).join("")+comboHits.map(function(f){return '<span class="hs-chip">'+esc(f)+'</span>';}).join("")+'</div>';
+  }
+  html+='</div>';
+  // Notas por função
+  var entry=rankEntryFor(name);
+  html+='<div class="hs-sec"><h4>Notas por função (0–10)</h4>';
+  if(entry){
+    var s=rankScores(entry);
+    html+='<div class="profile-bars">'+RANK_CATS.map(function(cat,i){ return '<div class="pbar"><label title="'+esc(cat)+'">'+esc(cat)+'</label><div class="pbar-track"><i style="width:'+(s[i]*10)+'%"></i></div><b>'+s[i]+'</b></div>'; }).join("")+'</div>';
+    html+='<p class="hs-note" style="margin-top:8px">Soma das 12 notas: <b style="color:var(--text)">'+rankTotal(entry)+' / 120</b></p>';
+  } else {
+    html+='<p class="hs-note">Sem avaliação nas Notas por função — este herói está entre os <b>não avaliados</b> da planilha LISTAS. Nenhuma nota foi inventada: para analisar, adicione-o na aba Funções e digite as notas.</p>';
+  }
+  html+='</div>';
+  // Counters
+  var countersOf=null, countersBy=[];
+  DATA.counters.forEach(function(c){
+    if(norm(canon(c.hero))===norm(name))countersOf=c.list.slice();
+    if(c.list.some(function(h){return norm(canon(h))===norm(name);}))countersBy.push(c.hero);
+  });
+  html+='<div class="hs-sec"><h4>Counters</h4>';
+  if(countersOf&&countersOf.length)html+='<p class="hs-note" style="margin-bottom:6px;color:var(--text)"><b>Counters dele</b> (heróis anotados contra '+esc(name)+'):</p><div class="hs-chips">'+countersOf.map(function(h){return '<span class="hs-chip">'+faceHTML(h,"sm")+esc(h)+'</span>';}).join("")+'</div>';
+  else html+='<p class="hs-note">Nenhum counter anotado contra ele.</p>';
+  if(countersBy.length)html+='<p class="hs-note" style="margin:10px 0 6px;color:var(--text)"><b>Ele countera:</b></p><div class="hs-chips">'+countersBy.map(function(h){return '<span class="hs-chip">'+faceHTML(h,"sm")+esc(h)+'</span>';}).join("")+'</div>';
+  html+='</div>';
+  // Equipes e players
+  var teamHits=(typeof TEAM_INDEX!=="undefined")?TEAM_INDEX.filter(function(x){return norm(canon(x.hero))===norm(name);}):[];
+  var playerHits=(typeof PLAYER_INDEX!=="undefined")?PLAYER_INDEX.filter(function(x){return norm(canon(x.hero))===norm(name);}):[];
+  if(teamHits.length||playerHits.length){
+    html+='<div class="hs-sec"><h4>Onde aparece</h4><div class="hs-chips">'
+      +teamHits.map(function(x){return '<span class="hs-chip">🛡 '+esc(x.team)+' • '+esc(x.role)+'</span>';}).join("")
+      +playerHits.map(function(x){return '<span class="hs-chip">👤 '+esc(x.player)+' • '+esc(x.role)+'</span>';}).join("")+'</div></div>';
+  }
+  // Meta D2PT
+  var d2=d2ptBestFor(name);
+  var allD2=[];
+  if(typeof D2PT_POS!=="undefined")D2PT_POS.forEach(function(pos){ pos.rows.forEach(function(r){ if(norm(canon(r[0]))===norm(name))allD2.push({pos:pos.label,m:r[1],tier:r[2],rating:r[3],wr:r[4],contest:r[5]}); }); });
+  html+='<div class="hs-sec"><h4>Meta — Dota2ProTracker (snapshot 08/12/2026)</h4>';
+  if(allD2.length){
+    html+='<div class="hs-scroll"><table class="hs-table"><thead><tr><th>Posição</th><th>Matches</th><th>Tier/Rating</th><th>WR</th><th>Contest</th></tr></thead><tbody>'
+      +allD2.map(function(r){ return '<tr><td>'+esc(r.pos)+'</td><td>'+fmtN(r.m)+'</td><td><span class="mtier mtier-'+r.tier+'">'+r.tier+'</span><b>'+r.rating+'</b></td><td>'+fmtPct(r.wr)+'</td><td>'+fmtPct(r.contest)+'</td></tr>'; }).join("")+'</tbody></table></div>';
+  } else html+='<p class="hs-note">Fora do Top 20 por posição no snapshot do Dota2ProTracker.</p>';
+  html+='</div>';
+  // Meta OpenDota
+  var od=odStatsFor(name);
+  html+='<div class="hs-sec"><h4>Meta — OpenDota ao vivo</h4>';
+  if(od){
+    html+='<p class="hs-note" style="color:var(--text)">Pubs (todas as faixas): <b>'+fmtN(od.picks)+' picks</b> • WR <b>'+(od.wr==null?"—":fmtPct(od.wr))+'</b><br>Pro: <b>'+fmtN(od.proPick)+' picks</b> • <b>'+fmtN(od.proBan)+' bans</b> • WR <b>'+(od.proWr==null?"—":fmtPct(od.proWr))+'</b></p>';
+  } else html+='<p class="hs-note">Números ao vivo ainda não carregados neste aparelho — abra a aba <b>Meta</b> uma vez (ou toque em Atualizar lá) e a ficha passa a mostrar o OpenDota aqui também.</p>';
+  html+='</div>';
+  html+='<div class="hs-sec"><h4>Links</h4><div class="hs-links">'
+    +'<a class="meta-link" href="'+d2ptHeroLink(name)+'" target="_blank" rel="noopener">Dota2ProTracker — '+esc(name)+' ↗</a>'
+    +'<a class="meta-link" href="https://www.opendota.com/heroes" target="_blank" rel="noopener">OpenDota — Heróis ↗</a>'
+    +'<a class="meta-link" href="https://www.dotabuff.com/heroes/'+esc((SLUGS[name]||"").replace(/_/g,"-"))+'" target="_blank" rel="noopener">Dotabuff — '+esc(name)+' ↗</a>'
+    +'</div></div>';
+  body.innerHTML=html;
+  ov.classList.add("open");
+  var cb=document.getElementById("heroSheetClose");
+  if(cb)cb.addEventListener("click",closeHeroSheet);
+}
+function closeHeroSheet(){ var ov=document.getElementById("heroSheetOverlay"); if(ov)ov.classList.remove("open"); }
+document.addEventListener("click",function(e){ var ov=document.getElementById("heroSheetOverlay"); if(ov&&e.target===ov)closeHeroSheet(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape")closeHeroSheet(); });
+// Clique em qualquer botão/ícone de info abre a ficha (fase de captura: não dispara pick/edição/draft)
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-heroinfo]"):null;
+  if(!t)return;
+  e.preventDefault(); e.stopPropagation();
+  openHeroSheet(t.getAttribute("data-heroinfo"));
+},true);
+// heroChip passa a incluir o botão ⓘ da ficha
+(function(){
+  var orig=heroChip;
+  heroChip=function(h,attrs,opts){
+    var html=orig(h,attrs,opts);
+    var btn='<button type="button" class="info-btn" data-heroinfo="'+esc(h.n)+'" title="Ficha completa de '+esc(h.n)+'" aria-label="Ficha completa de '+esc(h.n)+'">i</button>';
+    if(html.indexOf('<button type="button" class="xbtn')>-1)html=html.replace('<button type="button" class="xbtn',btn+'<button type="button" class="xbtn');
+    else html=html.replace(/<\/span>$/,btn+"</span>");
+    return html;
+  };
+})();
+function heroNameFromNormKey(k){
+  for(var i=0;i<FULL_HEROES.length;i++){ if(norm(canon(FULL_HEROES[i]))===k)return FULL_HEROES[i]; }
+  return null;
+}
+function decorateInfo(){
+  function addBtn(parent,name,asSpan){
+    if(!parent||!name)return;
+    if(parent.querySelector("[data-heroinfo]"))return;
+    var el;
+    if(asSpan){ el=document.createElement("span"); el.className="info-btn"; el.setAttribute("role","button"); }
+    else { el=document.createElement("button"); el.type="button"; el.className="info-btn"; }
+    el.setAttribute("data-heroinfo",name);
+    el.setAttribute("title","Ficha completa de "+name);
+    el.setAttribute("aria-label","Ficha completa de "+name);
+    el.textContent="i";
+    parent.appendChild(el);
+  }
+  document.querySelectorAll('.pick[data-loc="team"]').forEach(function(el){ addBtn(el,heroNameFromNormKey(el.getAttribute("data-hero")),false); });
+  document.querySelectorAll(".counter-card").forEach(function(card){ var h=card.querySelector("h3"); addBtn(h,heroNameFromNormKey(card.getAttribute("data-hero")),false); });
+  document.querySelectorAll(".func-row").forEach(function(row){ var cell=row.querySelector(".func-hero"); addBtn(cell,row.getAttribute("data-func-hero"),false); });
+  document.querySelectorAll(".meta-hero").forEach(function(el){ var a=el.querySelector("a"); addBtn(el,a?a.textContent.trim():null,false); });
+  document.querySelectorAll(".hero-tile").forEach(function(el){ addBtn(el,el.getAttribute("data-drafthero"),true); });
+  document.querySelectorAll(".suggest-chip").forEach(function(el){ addBtn(el,el.getAttribute("data-suggest"),true); });
+  document.querySelectorAll(".uneval-chip").forEach(function(el){ addBtn(el,heroNameFromNormKey(el.getAttribute("data-hero")),false); });
+  document.querySelectorAll(".gr-item").forEach(function(el){ var sp=el.querySelectorAll("span"); addBtn(el,sp.length?sp[sp.length-1].textContent.trim():null,true); });
+  var ph=document.querySelector("#funcProfile .profile-head h3");
+  if(ph){ var head=ph.closest(".profile-head"); addBtn(head,ph.textContent.trim(),false); }
+}
+
+// ---------- Analisador de draft ----------
+function draftPicksOf(team){
+  var out=[];
+  draftActions.forEach(function(h,i){ if(h&&DRAFT_SEQ[i][1]==="pick"&&teamForTurn(i)===team)out.push(h); });
+  return out;
+}
+function compStats(picks){
+  var cats=RANK_CATS.map(function(){ return {sum:0,n:0}; });
+  var evaluated=0, missing=[];
+  picks.forEach(function(name){
+    var e=rankEntryFor(name);
+    if(!e){ missing.push(name); return; }
+    evaluated++;
+    var s=rankScores(e);
+    for(var i=0;i<12;i++){ if(s[i]>0){ cats[i].sum+=s[i]; cats[i].n++; } }
+  });
+  return { cats:cats.map(function(c){ return c.n?{avg:c.sum/c.n,n:c.n}:{avg:null,n:0}; }), evaluated:evaluated, missing:missing, total:picks.length };
+}
+function suggestionScore(team,isBan){
+  var myPicks=draftPicksOf(team), enemyPicks=draftPicksOf(team==="A"?"B":"A");
+  var myStats=compStats(myPicks);
+  var used=usedHeroes(), poolMap=allPoolTierMap();
+  var gapW=RANK_CATS.map(function(cat,i){
+    var a=myStats.cats[i].avg;
+    if(myPicks.length===0)return 1.5;
+    if(a===null)return 3;
+    return a<6?(6-a):0;
+  });
+  var out=[];
+  FULL_HEROES.forEach(function(name){
+    var k=norm(canon(name));
+    if(used[k])return;
+    var score=0, why=[];
+    var entry=rankEntryFor(name), s=entry?rankScores(entry):null;
+    var pool=poolMap[k];
+    if(!isBan){
+      if(pool){ score+=(pool.tier==="S"?30:pool.tier==="A"?20:pool.tier==="B"?8:4); why.push("Tier "+pool.tier+" da sua Hero Pool ("+pool.role+")"); }
+      if(s){
+        var bestGap=null,bestGain=0;
+        for(var i=0;i<12;i++){ var gain=(s[i]/10)*gapW[i]*6; score+=gain; if(gapW[i]>0&&s[i]>=7&&gain>bestGain){bestGain=gain;bestGap={cat:RANK_CATS[i],v:s[i],avg:myStats.cats[i].avg};} }
+        if(bestGap)why.push("Cobre "+bestGap.cat+" (nota "+bestGap.v+") — sua comp está "+(bestGap.avg===null?"sem ninguém avaliado nisso":("em "+bestGap.avg.toFixed(1).replace(".",","))));
+      }
+      var vsList=[];
+      enemyPicks.forEach(function(ep){ DATA.counters.forEach(function(c){ if(norm(canon(c.hero))===norm(canon(ep))&&c.list.some(function(h){return norm(canon(h))===k;}))vsList.push(ep); }); });
+      if(vsList.length){ score+=25*vsList.length; why.push("Counter anotado contra "+vsList.join(", ")+" do adversário"); }
+    } else {
+      // Ban: ameaça = meta forte + countera meus picks + notas altas no geral
+      var threatVs=[];
+      myPicks.forEach(function(mp){ DATA.counters.forEach(function(c){ if(norm(canon(c.hero))===norm(canon(mp))&&c.list.some(function(h){return norm(canon(h))===k;}))threatVs.push(mp); }); });
+      if(threatVs.length){ score+=28*threatVs.length; why.push("Countera seu pick "+threatVs.join(", ")+" — ban protege sua comp"); }
+      if(s){ var tot=rankTotal({n:name,s:s}); score+=tot/120*18; if(tot>=70)why.push("Notas por função altas no geral (soma "+tot+"/120)"); }
+      if(pool){ score+=(pool.tier==="S"?10:pool.tier==="A"?6:2); why.push("Também é Tier "+pool.tier+" — herói forte do meta local de vocês"); }
+    }
+    var d2=d2ptBestFor(name);
+    if(d2){ score+=d2.rating/100*15; if(d2.rating>=75)why.push("Meta D2PT forte: rating "+d2.rating+" ("+d2.pos+", Tier "+d2.tier+") • WR "+fmtPct(d2.wr)); }
+    var od=odStatsFor(name);
+    if(od&&od.wr!==null&&od.picks>=200){ if(od.wr>=53){ score+=6; why.push("OpenDota ao vivo: WR "+fmtPct(od.wr)+" em "+fmtN(od.picks)+" picks"); } }
+    if(!entry)why.push("sem notas por função — sugestão baseada em pool/meta/counters");
+    if(score>0&&why.length)out.push({name:name,score:score,why:why.slice(0,3),pool:pool,d2:d2});
+  });
+  out.sort(function(a,b){ return b.score-a.score||a.name.localeCompare(b.name); });
+  return out.slice(0,5);
+}
+function renderAnalyzer(){
+  var wrap=document.getElementById("draftAnalyzer");
+  if(!wrap)return;
+  var nameA=teamName("A"), nameB=teamName("B");
+  var picksA=draftPicksOf("A"), picksB=draftPicksOf("B");
+  var stA=compStats(picksA), stB=compStats(picksB);
+  var html='<h3>📊 Analisador de draft</h3><p class="an-sub">Compara as composições pelas <b>suas notas por função</b> atuais (aba Funções). Média 0–10 por categoria, só com picks <b>avaliados</b> — herói sem nota entra como “sem dados”, nunca com nota inventada. Atualiza a cada pick/ban.</p>';
+  function teamCard(team,name,picks,st,cls){
+    var h='<div class="an-team '+cls+'"><h4>'+esc(name)+' — '+picks.length+' pick(s)</h4>';
+    if(!picks.length)h+='<p>Nenhum pick ainda.</p>';
+    else{
+      h+='<p>Cobertura de notas: <b>'+st.evaluated+' de '+st.total+'</b> pick(s) avaliados'+(st.missing.length?(' • sem dados: <span class="warn">'+st.missing.map(esc).join(", ")+'</span>'):"")+'</p>';
+      var strong=[], gaps=[];
+      RANK_CATS.forEach(function(cat,i){ var a=st.cats[i].avg; if(a===null)return; if(a>=7)strong.push(cat+" "+a.toFixed(1).replace(".",",")); if(a<=4.5)gaps.push(cat+" "+a.toFixed(1).replace(".",",")); });
+      var noData=RANK_CATS.filter(function(cat,i){ return picks.length>0&&st.cats[i].n===0; });
+      if(strong.length)h+='<p>💪 Forças: <span class="good">'+strong.map(esc).join(" • ")+'</span></p>';
+      if(gaps.length)h+='<p>⚠ Lacunas: <span class="bad">'+gaps.map(esc).join(" • ")+'</span></p>';
+      if(!strong.length&&!gaps.length&&st.evaluated)h+='<p>Composição equilibrada nas notas até aqui, sem força nem lacuna extrema.</p>';
+      if(noData.length)h+='<p>Sem ninguém avaliado em: <span class="warn">'+noData.map(esc).join(", ")+'</span></p>';
+      var phys=st.cats[6].avg, mag=st.cats[3].avg;
+      if(phys!==null&&mag!==null){
+        var diff=phys-mag, bal=Math.abs(diff)<1.5?"dano equilibrado":(diff>0?"puxada pro físico — confira se falta dano mágico":"puxada pro mágico — confira se falta dano físico");
+        h+='<p>⚖ Físico '+phys.toFixed(1).replace(".",",")+' × Mágico '+mag.toFixed(1).replace(".",",")+' — '+bal+'.</p>';
+      }
+    }
+    return h+'</div>';
+  }
+  html+='<div class="an-teams">'+teamCard("A",nameA,picksA,stA,"r")+teamCard("B",nameB,picksB,stB,"d")+'</div>';
+  html+='<div class="an-rows" role="table" aria-label="Comparativo por categoria">';
+  RANK_CATS.forEach(function(cat,i){
+    var a=stA.cats[i].avg, b=stB.cats[i].avg;
+    html+='<div class="an-row"><span class="cat" title="'+esc(cat)+'">'+esc(RANK_CATS_SHORT[i])+'</span>'
+      +'<span class="an-bar right"><i class="ba" style="width:'+(a===null?0:Math.round(a*10))+'%"></i></span>'
+      +'<span class="val'+(a===null?" dim":"")+'">'+(a===null?"—":a.toFixed(1).replace(".",","))+'</span>'
+      +'<span class="an-mid"></span>'
+      +'<span class="val'+(b===null?" dim":"")+'">'+(b===null?"—":b.toFixed(1).replace(".",","))+'</span>'
+      +'<span class="an-bar"><i class="bb" style="width:'+(b===null?0:Math.round(b*10))+'%"></i></span></div>';
+  });
+  html+='</div>';
+  html+='<p class="an-sub" style="margin:10px 0 0">Esquerda (verde) = '+esc(nameA)+' • Direita (vermelho) = '+esc(nameB)+'. O “—” significa: nenhum pick avaliado naquela categoria ainda.</p>';
+  var cur=currentTurnIdx();
+  if(cur<24){
+    var team=teamForTurn(cur), isBan=DRAFT_SEQ[cur][1]==="ban";
+    var sugg=suggestionScore(team,isBan);
+    html+='<div class="an-sugg"><h4>'+(isBan?"Sugestões de ban":"Sugestões de pick")+' — vez de '+esc(teamName(team))+'</h4>'
+      +'<p class="an-sugg-sub">Combinando Hero Pool S/A, counters, lacunas da comp e meta (D2PT + OpenDota quando carregado). O motivo de cada sugestão está escrito abaixo dela.</p>';
+    if(sugg.length){
+      sugg.forEach(function(sg){
+        html+='<div class="an-sugg-row">'+faceHTML(sg.name)+'<div class="sg-main"><span class="sg-name">'+esc(sg.name)
+          +(sg.pool?' <span class="ht-tier" style="position:static">★ '+sg.pool.tier+'</span>':"")
+          +(sg.d2?' <span style="font-size:11px;color:#fbbf24">D2PT '+sg.d2.rating+'</span>':"")
+          +'</span><div class="sg-why">'+sg.why.map(esc).join(" • ")+'</div></div>'
+          +'<button type="button" class="an-use" data-analyzer-use="'+esc(sg.name)+'">'+(isBan?"Banir":"Pickar")+'</button></div>';
+      });
+    } else html+='<p class="an-sugg-sub">Sem sugestões no momento (sem dados suficientes de pool/notas/meta para os heróis livres).</p>';
+    html+='</div>';
+  }
+  wrap.innerHTML=html;
+  wrap.querySelectorAll("[data-analyzer-use]").forEach(function(b){ b.addEventListener("click",function(){ doDraftAction(b.getAttribute("data-analyzer-use")); }); });
+}
+
+// ---------- Sincronização via GitHub Contents API ----------
+var SYNC_CFG_KEY="mugiwara-sync-config-v1", SYNC_TOKEN_KEY="mugiwara-sync-token-v1", SYNC_STATE_KEY="mugiwara-sync-state-v1", SYNC_BACKUP_KEY="mugiwara-sync-backup-v1";
+var syncSha=null, syncDirty=false, syncApplying=false, syncTimer=null, syncPendingRemote=null, syncConnected=false;
+try{ var _ss=JSON.parse(localStorage.getItem(SYNC_STATE_KEY)||"null"); if(_ss&&_ss.sha)syncSha=_ss.sha; }catch(e){}
+function syncCfg(){ try{ return JSON.parse(localStorage.getItem(SYNC_CFG_KEY)||"null"); }catch(e){ return null; } }
+function syncToken(){ try{ return localStorage.getItem(SYNC_TOKEN_KEY)||""; }catch(e){ return ""; } }
+function syncSaveState(extra){
+  var st={}; try{ st=JSON.parse(localStorage.getItem(SYNC_STATE_KEY)||"{}"); }catch(e){}
+  st.sha=syncSha; if(extra)for(var k in extra)st[k]=extra[k];
+  try{ localStorage.setItem(SYNC_STATE_KEY,JSON.stringify(st)); }catch(e){}
+}
+function setSyncStatus(msg,cls){
+  var el=document.getElementById("syncStatus"); if(!el)return;
+  el.textContent=msg; el.className="sync-status"+(cls?" "+cls:"");
+  var last=document.getElementById("syncLast");
+  if(last){ var st={}; try{ st=JSON.parse(localStorage.getItem(SYNC_STATE_KEY)||"{}"); }catch(e){} last.textContent=st.lastSync?("Última sincronização: "+st.lastSync):""; }
+}
+function b64Encode(str){ return btoa(unescape(encodeURIComponent(str))); }
+function b64Decode(b64){ return decodeURIComponent(escape(atob(String(b64).replace(/\s/g,"")))); }
+function ghUrl(cfg){ return "https://api.github.com/repos/"+encodeURIComponent(cfg.owner)+"/"+encodeURIComponent(cfg.repo)+"/contents/"+cfg.path.split("/").map(encodeURIComponent).join("/"); }
+function ghFetch(cfg,method,bodyObj){
+  var opts={method:method,headers:{"Authorization":"Bearer "+syncToken(),"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}};
+  if(bodyObj){ opts.headers["Content-Type"]="application/json"; opts.body=JSON.stringify(bodyObj); }
+  return fetch(ghUrl(cfg),opts);
+}
+function validateSyncData(o){ return o&&o.pool&&o.counters&&o.ranking&&o.players&&Array.isArray(o.teams); }
+function backupLocalData(reason){
+  try{ localStorage.setItem(SYNC_BACKUP_KEY,JSON.stringify({ts:new Date().toLocaleString("pt-BR"),reason:reason||"",data:DATA})); }catch(e){}
+}
+function downloadJSON(obj,filename){
+  var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+}
+function applyRemoteData(remote){
+  syncApplying=true;
+  DATA=remote;
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(DATA)); }catch(e){}
+  syncApplying=false; syncDirty=false;
+  renderAll(); renderDraft();
+}
+function syncPushNow(){
+  var cfg=syncCfg(); if(!cfg||!syncToken()||syncApplying)return Promise.resolve();
+  setSyncStatus("Sincronizando — enviando alterações…","busy");
+  return ghFetch(cfg,"PUT",{message:"Mugiwara Team Picks — sincronização automática",content:b64Encode(JSON.stringify(DATA,null,2)),sha:syncSha||undefined}).then(function(r){
+    if(r.status===409||r.status===422){ return r.json().then(function(){ throw {conflict:true}; }); }
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(res){
+    if(res&&res.content&&res.content.sha)syncSha=res.content.sha;
+    syncDirty=false; syncSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+    setSyncStatus("✓ Sincronizado com "+cfg.owner+"/"+cfg.repo+" ("+cfg.path+")","ok");
+  }).catch(function(err){
+    if(err&&err.conflict){ enterSyncConflict("O arquivo no GitHub mudou (outro aparelho salvou antes). Nada foi sobrescrito."); return; }
+    setSyncStatus("Erro ao enviar: "+(err&&err.message?err.message:"sem conexão")+" — suas edições continuam salvas neste aparelho.","err");
+  });
+}
+function syncOnLocalSave(){
+  if(syncApplying||!syncConnected)return;
+  syncDirty=true;
+  setSyncStatus("Alterações neste aparelho aguardando envio…","busy");
+  if(syncTimer)clearTimeout(syncTimer);
+  syncTimer=setTimeout(syncPushNow,2500);
+}
+function enterSyncConflict(msg){
+  syncPendingRemote=null;
+  var cfg=syncCfg(); if(!cfg)return;
+  setSyncStatus("⚠ Conflito de sincronização","conflict");
+  ghFetch(cfg,"GET").then(function(r){ if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }).then(function(res){
+    try{ var remote=JSON.parse(b64Decode(res.content)); if(validateSyncData(remote)){ syncPendingRemote={data:remote,sha:res.sha}; } }catch(e){}
+    var box=document.getElementById("syncConflict");
+    if(box){ box.classList.add("open"); var t=document.getElementById("syncConflictText"); if(t)t.textContent=msg+" Escolha: manter os dados DESTE aparelho (envia por cima do remoto) ou baixar o remoto (substitui este aparelho — um backup local é guardado antes)."; }
+  }).catch(function(){ var box=document.getElementById("syncConflict"); if(box)box.classList.add("open"); });
+}
+function syncCheckRemote(manual){
+  var cfg=syncCfg(); if(!cfg||!syncToken())return;
+  setSyncStatus("Verificando versão no GitHub…","busy");
+  ghFetch(cfg,"GET").then(function(r){
+    if(r.status===404){ setSyncStatus("Conectado, mas o arquivo "+cfg.path+" ainda não existe no repositório — toque em “Sincronizar agora” para criá-lo com os dados deste aparelho.","busy"); return; }
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(res){
+    if(!res)return;
+    if(syncSha&&res.sha===syncSha){ setSyncStatus("✓ Sincronizado — remoto igual a este aparelho","ok"); return; }
+    if(syncDirty){ enterSyncConflict("O GitHub tem uma versão diferente e este aparelho tem alterações não enviadas."); return; }
+    var remote; try{ remote=JSON.parse(b64Decode(res.content)); }catch(e){ setSyncStatus("Erro: o data.json remoto não é um JSON válido dos dados do site.","err"); return; }
+    if(!validateSyncData(remote)){ setSyncStatus("Erro: o data.json remoto não tem o formato esperado — nada foi alterado.","err"); return; }
+    backupLocalData("antes de baixar remoto na verificação");
+    syncSha=res.sha; syncSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+    applyRemoteData(remote);
+    setSyncStatus("✓ Dados atualizados a partir do GitHub","ok");
+    if(manual)toast("Dados do GitHub aplicados neste aparelho");
+  }).catch(function(err){ setSyncStatus("Erro ao verificar o GitHub: "+(err&&err.message?err.message:"sem conexão"),"err"); });
+}
+function initSyncPanel(){
+  var cfg=syncCfg();
+  var o=document.getElementById("syncOwner"), r=document.getElementById("syncRepo"), p=document.getElementById("syncPath"), tk=document.getElementById("syncToken");
+  if(cfg){ if(o)o.value=cfg.owner||""; if(r)r.value=cfg.repo||""; if(p)p.value=cfg.path||"data.json"; }
+  if(tk&&syncToken())tk.value=syncToken();
+  syncConnected=!!(cfg&&syncToken());
+  if(syncConnected){ setSyncStatus("Conectado a "+cfg.owner+"/"+cfg.repo+" — verificando…","busy"); syncCheckRemote(false); }
+  else setSyncStatus("Desconectado — o site está salvando só neste aparelho, como sempre.");
+  var conn=document.getElementById("syncConnect");
+  if(conn)conn.addEventListener("click",function(){
+    var nc={owner:(o.value||"").trim(),repo:(r.value||"").trim(),path:(p.value||"data.json").trim()||"data.json"};
+    var token=(tk.value||"").trim();
+    if(!nc.owner||!nc.repo){ toast("Preencha dono e repositório"); return; }
+    if(!token){ toast("Cole o token fine-grained para conectar"); return; }
+    try{ localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(nc)); localStorage.setItem(SYNC_TOKEN_KEY,token); }catch(e){}
+    syncConnected=true; syncSha=null; syncSaveState({});
+    setSyncStatus("Conectando — verificando o repositório…","busy");
+    ghFetch(nc,"GET").then(function(res){
+      if(res.status===404){
+        // Arquivo não existe: cria com os dados locais
+        return ghFetch(nc,"PUT",{message:"Mugiwara Team Picks — criação do data.json",content:b64Encode(JSON.stringify(DATA,null,2))}).then(function(r2){
+          if(!r2.ok)throw new Error("HTTP "+r2.status+" ao criar o arquivo — confira se o token tem Contents: Read and write nesse repositório");
+          return r2.json();
+        }).then(function(res2){
+          if(res2&&res2.content)syncSha=res2.content.sha;
+          syncSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+          setSyncStatus("✓ Conectado — data.json criado no GitHub com os dados deste aparelho","ok");
+          toast("Sincronização conectada");
+        });
+      }
+      if(res.status===401||res.status===403)throw new Error("token inválido ou sem permissão nesse repositório (HTTP "+res.status+")");
+      if(!res.ok)throw new Error("HTTP "+res.status+" — confira dono/repositório e se o repo existe");
+      return res.json().then(function(j){
+        var remote; try{ remote=JSON.parse(b64Decode(j.content)); }catch(e){ throw new Error("o data.json remoto não é válido"); }
+        if(!validateSyncData(remote))throw new Error("o data.json remoto não tem o formato dos dados do site");
+        backupLocalData("antes de conectar e baixar o remoto");
+        syncSha=j.sha; syncSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+        applyRemoteData(remote);
+        setSyncStatus("✓ Conectado — dados do GitHub aplicados neste aparelho (backup local prévio guardado)","ok");
+        toast("Sincronização conectada — dados do GitHub aplicados");
+      });
+    }).catch(function(err){ syncConnected=false; setSyncStatus("Erro ao conectar: "+(err&&err.message?err.message:"sem conexão"),"err"); });
+  });
+  var now=document.getElementById("syncNow");
+  if(now)now.addEventListener("click",function(){ if(!syncConnected){ toast("Conecte primeiro (cole o token)"); return; } if(syncDirty||!syncSha)syncPushNow(); else syncCheckRemote(true); });
+  var disc=document.getElementById("syncDisconnect");
+  if(disc)disc.addEventListener("click",function(){
+    askConfirm("Desconectar a sincronização?","O token será apagado DESTE aparelho e o site volta a salvar só localmente. Os dados no GitHub e neste aparelho não são apagados.",function(){
+      try{ localStorage.removeItem(SYNC_TOKEN_KEY); localStorage.removeItem(SYNC_STATE_KEY); }catch(e){}
+      syncConnected=false; syncSha=null; syncDirty=false; if(syncTimer)clearTimeout(syncTimer);
+      if(tk)tk.value="";
+      setSyncStatus("Desconectado — o site está salvando só neste aparelho, como sempre.");
+      toast("Sincronização desconectada neste aparelho");
+    });
+  });
+  var keep=document.getElementById("syncKeepLocal");
+  if(keep)keep.addEventListener("click",function(){
+    var box=document.getElementById("syncConflict"); if(box)box.classList.remove("open");
+    if(syncPendingRemote&&syncPendingRemote.sha)syncSha=syncPendingRemote.sha;
+    syncPendingRemote=null; syncDirty=true; syncPushNow();
+  });
+  var take=document.getElementById("syncTakeRemote");
+  if(take)take.addEventListener("click",function(){
+    var box=document.getElementById("syncConflict"); if(box)box.classList.remove("open");
+    if(syncPendingRemote){ backupLocalData("antes de resolver conflito baixando o remoto"); syncSha=syncPendingRemote.sha; syncSaveState({lastSync:new Date().toLocaleString("pt-BR")}); var d=syncPendingRemote.data; syncPendingRemote=null; applyRemoteData(d); setSyncStatus("✓ Conflito resolvido — dados do GitHub aplicados (backup local guardado)","ok"); }
+    else syncCheckRemote(true);
+  });
+  var bk=document.getElementById("syncDownloadBackup");
+  if(bk)bk.addEventListener("click",function(){
+    var raw=null; try{ raw=JSON.parse(localStorage.getItem(SYNC_BACKUP_KEY)||"null"); }catch(e){}
+    if(raw&&raw.data)downloadJSON(raw.data,"mugiwara-backup-pre-sincronizacao.json");
+    else downloadJSON(DATA,"mugiwara-dados-atuais.json");
+  });
+  window.addEventListener("focus",function(){ if(syncConnected&&!syncDirty)syncCheckRemote(false); });
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden&&syncConnected&&!syncDirty)syncCheckRemote(false); });
+}
+
+// ---------- Scouting rápido via OpenDota ----------
+var OD_HERO_BY_ID=null, scoutHeroes=[], scoutLabel="";
+function ensureHeroIdMap(){
+  if(OD_HERO_BY_ID)return Promise.resolve(OD_HERO_BY_ID);
+  return fetch("https://api.opendota.com/api/heroes").then(function(r){ if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }).then(function(list){
+    OD_HERO_BY_ID={}; list.forEach(function(h){ OD_HERO_BY_ID[h.id]=h.localized_name; }); return OD_HERO_BY_ID;
+  }).catch(function(){
+    return fetch("https://api.opendota.com/api/heroStats").then(function(r){ return r.json(); }).then(function(list){ OD_HERO_BY_ID={}; list.forEach(function(h){ OD_HERO_BY_ID[h.id]=h.localized_name; }); return OD_HERO_BY_ID; });
+  });
+}
+function setScoutStatus(msg,cls){ var el=document.getElementById("scoutStatus"); if(el){ el.textContent=msg; el.className="scout-status"+(cls?" "+cls:""); } }
+function renderScoutHeroes(){
+  var wrap=document.getElementById("scoutHeroes"); if(!wrap)return;
+  if(!scoutHeroes.length){ wrap.innerHTML=""; return; }
+  var html='<p style="font-size:13.5px;margin:10px 0 6px"><b>'+esc(scoutLabel)+'</b> — heróis mais jogados:</p><div class="hs-scroll"><table class="scout-table"><thead><tr><th>Herói</th><th>Partidas</th><th>Win rate</th><th>Última vez</th></tr></thead><tbody>';
+  scoutHeroes.slice(0,15).forEach(function(h){
+    html+='<tr><td><span class="meta-hero">'+faceHTML(h.name,"sm")+esc(h.name)+'</span></td><td>'+fmtN(h.games)+'</td><td class="'+(h.wr>=52?"wr-up":h.wr<=48?"wr-down":"wr-mid")+'">'+fmtPct(h.wr)+'</td><td>'+(h.last?fmtDateBR(h.last*1000):"—")+'</td></tr>';
+  });
+  html+='</tbody></table></div>';
+  wrap.innerHTML=html;
+  refreshScoutTargets();
+}
+function refreshScoutTargets(){
+  var sel=document.getElementById("scoutTargetTeam"); if(!sel)return;
+  var cur=sel.value;
+  sel.innerHTML=DATA.teams.length?DATA.teams.map(function(t,i){ return '<option value="'+i+'">'+esc(t.name)+'</option>'; }).join(""):'<option value="">(nenhuma equipe cadastrada)</option>';
+  if(cur!==""&&DATA.teams[+cur])sel.value=cur;
+}
+function scoutImportToTeam(){
+  var sel=document.getElementById("scoutTargetTeam"), colSel=document.getElementById("scoutTargetCol"), nSel=document.getElementById("scoutTopN");
+  if(!scoutHeroes.length){ toast("Busque um jogador ou equipe primeiro"); return; }
+  if(!DATA.teams.length){ toast("Cadastre uma equipe primeiro (botão + Nova equipe)"); return; }
+  var t=DATA.teams[+sel.value]; if(!t)return;
+  var col=t.cols[+colSel.value]; if(!col)return;
+  var n=parseInt(nSel.value,10)||5, added=0;
+  scoutHeroes.slice(0,n).forEach(function(h){
+    if(!col.picks.some(function(p){ return norm(canon(p.n))===norm(canon(h.name)); })){ col.picks.push({n:canon(h.name)}); added++; }
+  });
+  saveData(added?added+" herói(s) importados para "+t.name+" ("+col.role+")":"Esses heróis já estavam nessa coluna");
+  renderAll();
+}
+function scoutAddAsPlayer(){
+  if(!scoutHeroes.length){ toast("Busque um jogador primeiro"); return; }
+  var name=(document.getElementById("scoutPlayerName").value||"").trim()||scoutLabel||"Jogador OpenDota";
+  var gi=-1;
+  DATA.players.forEach(function(g,i){ if(g.group==="Scouting — OpenDota")gi=i; });
+  if(gi<0){ DATA.players.push({group:"Scouting — OpenDota",players:[]}); gi=DATA.players.length-1; }
+  var heroes=scoutHeroes.slice(0,8).map(function(h){ return canon(h.name); });
+  var existing=null;
+  DATA.players[gi].players.forEach(function(p){ if(norm(p.name)===norm(name))existing=p; });
+  if(existing){ heroes.forEach(function(h){ if(!existing.heroes.some(function(x){return norm(canon(x))===norm(canon(h));}))existing.heroes.push(h); }); }
+  else DATA.players[gi].players.push({name:name,role:"OpenDota",heroes:heroes});
+  saveData(name+" salvo em Players (Scouting — OpenDota)");
+  renderAll();
+}
+function scoutCreateTeamFromHeroes(teamName,teamTag){
+  if(!scoutHeroes.length){ toast("Busque uma equipe primeiro"); return; }
+  var t=emptyTeam(); t.name=teamName+(teamTag?" ("+teamTag+")":"");
+  var posCol={carry:0,mid:1,offlane:2,support:3,hardsupport:4}, placed=[], rest=[];
+  scoutHeroes.slice(0,15).forEach(function(h){
+    var placedPos=null;
+    if(typeof D2PT_POS!=="undefined")D2PT_POS.forEach(function(pos){ if(pos.rows.some(function(r){ return norm(canon(r[0]))===norm(canon(h.name)); }))placedPos=pos.id; });
+    if(placedPos&&t.cols[posCol[placedPos]].picks.length<5){ t.cols[posCol[placedPos]].picks.push({n:canon(h.name)}); placed.push(h.name); }
+    else rest.push(h.name+" ("+h.games+" partidas, WR "+fmtPct(h.wr)+")");
+  });
+  t.meta="Importado do OpenDota em "+new Date().toLocaleDateString("pt-BR")+". Heróis mais jogados da equipe distribuídos pela posição do snapshot D2PT."+(rest.length?"\nOutros frequentes: "+rest.join(", "):"");
+  DATA.teams.push(t); activeTeam=DATA.teams.length-1;
+  saveData("Equipe "+t.name+" criada com "+placed.length+" heróis posicionados");
+  renderAll();
+  if(window.__activateTab)window.__activateTab("equipes",{push:true,focusTop:true});
+}
+function initScouting(){
+  var searchBtn=document.getElementById("scoutSearchBtn");
+  if(searchBtn)searchBtn.addEventListener("click",function(){
+    var q=(document.getElementById("scoutQuery").value||"").trim();
+    if(!q){ toast("Digite um nome para buscar"); return; }
+    setScoutStatus("Buscando jogadores por “"+q+"” no OpenDota…");
+    var res=document.getElementById("scoutResults"); if(res)res.innerHTML="";
+    fetch("https://api.opendota.com/api/search?q="+encodeURIComponent(q)).then(function(r){ if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }).then(function(list){
+      if(!list||!list.length){ setScoutStatus("Nenhum jogador encontrado com esse nome no OpenDota.","err"); return; }
+      setScoutStatus(list.length+" resultado(s) — toque no jogador certo para ver os heróis mais jogados:","ok");
+      if(res)res.innerHTML=list.slice(0,10).map(function(p){
+        return '<button type="button" class="scout-result" data-scout-player="'+p.account_id+'" data-scout-name="'+esc(p.personaname||"")+'"><span>👤 <b>'+esc(p.personaname||"(sem nome)")+'</b> • ID '+p.account_id+'</span><small>última partida: '+(p.last_match_time?fmtDateBR(p.last_match_time):"—")+'</small></button>';
+      }).join("");
+      res.querySelectorAll("[data-scout-player]").forEach(function(b){ b.addEventListener("click",function(){ loadScoutPlayer(+b.getAttribute("data-scout-player"),b.getAttribute("data-scout-name")); }); });
+    }).catch(function(err){ setScoutStatus("Erro na busca: "+(err&&err.message?err.message:"sem conexão")+" — confira a internet e tente de novo.","err"); });
+  });
+  var idBtn=document.getElementById("scoutIdBtn");
+  if(idBtn)idBtn.addEventListener("click",function(){
+    var v=(document.getElementById("scoutAccountId").value||"").trim();
+    if(!/^\d+$/.test(v)){ toast("Digite um account_id numérico (ou SteamID numérico)"); return; }
+    loadScoutPlayer(+v,"");
+  });
+  var teamBtn=document.getElementById("scoutTeamBtn");
+  if(teamBtn)teamBtn.addEventListener("click",function(){
+    var v=(document.getElementById("scoutTeamId").value||"").trim();
+    if(!/^\d+$/.test(v)){ toast("Digite um team_id numérico do OpenDota"); return; }
+    setScoutStatus("Buscando equipe "+v+" no OpenDota…");
+    Promise.all([
+      fetch("https://api.opendota.com/api/teams/"+v).then(function(r){ if(!r.ok)throw new Error("equipe não encontrada (HTTP "+r.status+")"); return r.json(); }),
+      fetch("https://api.opendota.com/api/teams/"+v+"/heroes").then(function(r){ if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }),
+      ensureHeroIdMap()
+    ]).then(function(res){
+      var info=res[0], heroes=res[1], map=res[2];
+      if(!info||!info.name){ setScoutStatus("Equipe não encontrada no OpenDota para esse team_id.","err"); return; }
+      scoutLabel=info.name+(info.tag?" ["+info.tag+"]":"")+" • "+fmtN(info.wins||0)+"W-"+fmtN(info.losses||0)+"L";
+      document.getElementById("scoutPlayerName").value=info.name;
+      scoutHeroes=(heroes||[]).filter(function(h){ return (h.games_played||0)>0&&map[h.hero_id]; }).map(function(h){ return {name:map[h.hero_id],games:h.games_played,wr:h.games_played>0?(h.wins/h.games_played*100):0,last:0}; }).sort(function(a,b){ return b.games-a.games; });
+      if(!scoutHeroes.length){ setScoutStatus("A equipe existe, mas o OpenDota não retornou heróis jogados para ela.","err"); renderScoutHeroes(); return; }
+      setScoutStatus("Equipe carregada: "+scoutLabel+". Use os botões abaixo para importar ou criar a equipe no scouting.","ok");
+      renderScoutHeroes();
+      var ct=document.getElementById("scoutCreateTeam");
+      if(ct){ ct.style.display=""; ct.onclick=function(){ scoutCreateTeamFromHeroes(info.name,info.tag||""); }; }
+    }).catch(function(err){ setScoutStatus("Erro ao buscar equipe: "+(err&&err.message?err.message:"sem conexão"),"err"); });
+  });
+  var imp=document.getElementById("scoutImportBtn"); if(imp)imp.addEventListener("click",scoutImportToTeam);
+  var addp=document.getElementById("scoutAddPlayerBtn"); if(addp)addp.addEventListener("click",scoutAddAsPlayer);
+  refreshScoutTargets();
+}
+function loadScoutPlayer(accountId,knownName){
+  setScoutStatus("Carregando heróis do jogador "+accountId+"…");
+  var ct=document.getElementById("scoutCreateTeam"); if(ct)ct.style.display="none";
+  Promise.all([
+    fetch("https://api.opendota.com/api/players/"+accountId).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }),
+    fetch("https://api.opendota.com/api/players/"+accountId+"/heroes").then(function(r){ if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }),
+    ensureHeroIdMap()
+  ]).then(function(res){
+    var prof=res[0], heroes=res[1], map=res[2];
+    var pname=knownName||(prof&&prof.profile&&prof.profile.personaname)||("Jogador "+accountId);
+    scoutLabel=pname+" (ID "+accountId+")";
+    var nm=document.getElementById("scoutPlayerName"); if(nm)nm.value=pname;
+    scoutHeroes=(heroes||[]).filter(function(h){ return (h.games||0)>0&&map[h.hero_id]; }).map(function(h){ return {name:map[h.hero_id],games:h.games,wr:h.games>0?(h.win/h.games*100):0,last:h.last_played||0}; }).sort(function(a,b){ return b.games-a.games; });
+    if(!scoutHeroes.length){ setScoutStatus("O OpenDota não retornou heróis para esse jogador — o perfil pode estar sem partidas públicas registradas ou com dados não expostos. Nada foi importado.","err"); renderScoutHeroes(); return; }
+    setScoutStatus("Heróis carregados de "+pname+". Confira a tabela e importe para uma equipe/coluna ou salve como player de referência — nada existente é apagado.","ok");
+    renderScoutHeroes();
+  }).catch(function(err){ setScoutStatus("Erro ao carregar o jogador: "+(err&&err.message?err.message:"sem conexão"),"err"); });
+}
+
+// ---------- Ganchos nos renders/salvamentos existentes ----------
+(function(){
+  var _renderAll=renderAll;
+  renderAll=function(){ _renderAll(); decorateInfo(); renderAnalyzer(); refreshScoutTargets(); };
+  var _renderDraft=renderDraft;
+  renderDraft=function(){ _renderDraft(); decorateInfo(); renderAnalyzer(); };
+  var _renderMeta=renderMetaTable;
+  renderMetaTable=function(){ _renderMeta(); decorateInfo(); };
+  var _renderD2PT=renderD2PT;
+  renderD2PT=function(){ _renderD2PT(); decorateInfo(); };
+  var _saveData=saveData;
+  saveData=function(m){ _saveData(m); syncOnLocalSave(); };
+  var _saveSilent=saveSilent;
+  saveSilent=function(){ _saveSilent(); syncOnLocalSave(); };
+})();
+initSyncPanel();
+initScouting();
+renderAll();
+renderDraft();
+decorateInfo();
+</script>
+
 </body>
 </html>
