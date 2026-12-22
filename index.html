@@ -6,6 +6,21 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>Mugiwara Team Picks — Dota 2</title>
+<script>
+// ===== Configuração Mugiwara =====
+// Senha temporária inicial: troque gerando o SHA-256 da nova senha e colando o hash abaixo.
+var SITE_PASSWORD_HASH="2e1dbc74786942b0f4d3c1e17e01613d916b4bb4f950eee42ae466e346089de1";
+// Cole aqui o firebaseConfig público do projeto do Victor. Sem databaseURL, o site funciona localmente.
+var FIREBASE_CONFIG={
+  apiKey:"",
+  authDomain:"",
+  databaseURL:"",
+  projectId:"",
+  storageBucket:"",
+  messagingSenderId:"",
+  appId:""
+};
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -648,9 +663,46 @@ span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2d
 .scout-table th,.scout-table td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .scout-table th:first-child,.scout-table td:first-child{text-align:left}
 
+
+/* Tela de senha */
+body.site-locked{overflow:hidden}
+.site-lock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 20%,#263142 0,#121417 55%,#0b0d10 100%);color:#fff}
+.site-lock.hidden{display:none}
+.site-lock-card{width:min(420px,100%);background:rgba(26,29,35,.96);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:30px;box-shadow:0 24px 70px rgba(0,0,0,.5);text-align:center}
+.site-lock-mark{width:58px;height:58px;margin:0 auto 16px;border-radius:16px;background:#dc2626;display:grid;place-items:center;font-size:30px}
+.site-lock-card h1{font-size:28px;margin-bottom:8px}
+.site-lock-card p{color:#aeb4bf;margin:0 0 20px}
+.site-lock-card label{display:block;text-align:left;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cbd5e1;margin-bottom:6px}
+.site-lock-card input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #3a414e;background:#121417;color:#fff;font-size:16px;outline:none}
+.site-lock-card input:focus{border-color:#a3e635;box-shadow:0 0 0 3px rgba(163,230,53,.18)}
+.site-lock-card button{width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:999px;background:#a3e635;color:#111827;font-weight:800;font-size:16px;cursor:pointer}
+.site-lock-error{min-height:22px;margin-top:12px;color:#fca5a5;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
+<div class="site-lock" id="siteLock" role="dialog" aria-modal="true" aria-labelledby="siteLockTitle">
+  <form class="site-lock-card" id="siteLockForm">
+    <div class="site-lock-mark" aria-hidden="true">♟</div>
+    <h1 id="siteLockTitle">Mugiwara Team Picks</h1>
+    <p>Digite a senha para acessar o site.</p>
+    <label for="siteLockPassword">Senha</label>
+    <input id="siteLockPassword" type="password" autocomplete="current-password" autofocus>
+    <button type="submit">Entrar</button>
+    <div class="site-lock-error" id="siteLockError" aria-live="polite"></div>
+  </form>
+</div>
+<script>
+(function(){
+  try{
+    if(localStorage.getItem("mugiwara-site-unlock-v1")===SITE_PASSWORD_HASH){
+      document.getElementById("siteLock").classList.add("hidden");
+    }else{
+      document.body.classList.add("site-locked");
+    }
+  }catch(e){ document.body.classList.add("site-locked"); }
+})();
+</script>
+
 <header class="topbar"><div class="wrap topbar-inner">
   <div class="logo"><div class="logo-mark">♟</div><div>Mugiwara Team Picks<small>Dota 2 • Scouting</small></div></div>
   <div class="global-search-wrap">
@@ -891,38 +943,18 @@ span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2d
       <p>A edição fica <strong>sempre ligada</strong>. O primeiro botão só oculta os controles para uma visualização limpa. As edições são <strong>salvas automaticamente neste navegador</strong> (neste aparelho); exportar gera um backup para importar em outro navegador/aparelho.</p>
     </div>
     <p id="saveStatus" style="color:var(--muted);font-size:12.5px;margin:8px 2px 0"></p>
-    <div class="sync-card" id="sheetSyncPanel">
-      <h3>📗 Sincronização automática (Google Planilha)</h3>
-      <p>Jeito estilo Google Sheets: os dados ficam numa <strong>planilha do Victor</strong> e o site lê/escreve nela sozinho. Editou aqui, aparece no outro aparelho; seu amigo editou na casa dele, aparece aqui — <strong>sem token</strong>, só uma senha compartilhada digitada <strong>uma vez por aparelho</strong>.</p>
-      <p class="sync-status" id="sheetSyncStatus">Não conectado — o site está salvando só neste aparelho, como sempre.</p>
-      <p id="sheetSyncLast" style="margin:2px 0 0"></p>
-      <div class="sync-grid" style="grid-template-columns:1fr 1fr">
-        <div><label for="sheetSyncUrl">URL do Apps Script (termina em /exec)</label><input id="sheetSyncUrl" type="text" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div>
-        <div><label for="sheetSyncPass">Senha compartilhada</label><input id="sheetSyncPass" type="password" placeholder="a senha combinada com o Victor" autocomplete="off" spellcheck="false"></div>
-      </div>
+    <div class="sync-card" id="firebaseSyncPanel">
+      <h3>⚡ Sincronização em tempo real</h3>
+      <p>Depois que o Firebase for ligado, abrir o site já sincroniza: editou aqui, aparece para todo mundo em segundos; editaram em outro aparelho, aparece aqui também. Sem token, sem URL e sem configurar nada em cada aparelho.</p>
+      <p class="sync-status" id="firebaseSyncStatus">Verificando sincronização…</p>
+      <p id="firebaseSyncLast" style="margin:2px 0 0"></p>
       <div class="sync-actions">
-        <button class="ebtn on" id="sheetSyncConnect" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">🔗 Conectar</button>
-        <button class="ebtn" id="sheetSyncNow" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">↻ Sincronizar agora</button>
-        <button class="ebtn danger" id="sheetSyncDisconnect" type="button" style="border:1px solid rgba(248,113,113,.6);background:var(--surface2);color:var(--red);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Desconectar</button>
+        <button class="ebtn" id="siteLockAgain" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Bloquear neste aparelho</button>
       </div>
-      <div class="sync-conflict" id="sheetSyncConflict">
-        <p style="margin-top:0"><strong>⚠ Conflito:</strong> <span id="sheetSyncConflictText"></span></p>
-        <div class="sync-actions" style="margin-top:6px">
-          <button class="ebtn on" id="sheetSyncKeepLocal" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Manter este aparelho (enviar por cima)</button>
-          <button class="ebtn" id="sheetSyncTakeRemote" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Baixar o da planilha (substituir este)</button>
-        </div>
-      </div>
-      <details>
-        <summary>Como funciona</summary>
-        <ol>
-          <li>Na <b>primeira conexão</b>, faça isso no aparelho onde os dados estão certos: se a planilha estiver vazia, os dados deste aparelho são enviados pra ela (nada se perde).</li>
-          <li>Depois disso, toda edição salva neste aparelho na hora e é <b>enviada sozinha</b> pra planilha em alguns segundos. Ao abrir o site, voltar pra aba ou a cada ~30 segundos, o site confere se tem versão nova e aplica.</li>
-          <li>Se dois aparelhos editarem <b>ao mesmo tempo</b>, aparece o aviso de conflito aqui em cima — nada é sobrescrito em silêncio, e um backup local é guardado antes de baixar a outra versão.</li>
-          <li>A URL e a senha ficam guardadas <b>só neste aparelho</b> (localStorage). A sincronização via GitHub abaixo continua disponível como backup, mas não é mais necessária.</li>
-        </ol>
-      </details>
     </div>
-    <div class="sync-card" id="syncPanel">
+    <details class="sync-card">
+      <summary style="cursor:pointer;font-weight:800">Backup avançado via GitHub (opcional)</summary>
+      <div id="syncPanel">
       <h3>☁ Sincronização entre aparelhos (GitHub)</h3>
       <p>Sem sincronização, suas edições ficam <strong>só neste navegador/aparelho</strong>. Conectando um repositório de dados do GitHub, o PC e o celular passam a enxergar os <strong>mesmos dados</strong>: salvou aqui, o outro aparelho baixa ao abrir/focar a página; salvou lá, este baixa — com proteção contra conflito (nunca sobrescreve em silêncio).</p>
       <p class="sync-status" id="syncStatus">Desconectado — o site está salvando só neste aparelho, como sempre.</p>
@@ -957,7 +989,8 @@ span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2d
           <li>Depois disso: toda edição salva localmente na hora e é <b>enviada automaticamente</b> (com alguns segundos de espera); ao abrir ou voltar para a página, o site <b>verifica a versão remota</b>. Se os dois aparelhos editarem ao mesmo tempo, aparece o aviso de <b>conflito</b> aqui em cima para você escolher qual versão fica.</li>
         </ol>
       </details>
-    </div>
+      </div>
+    </details>
   </section>
 
   <footer>Mugiwara Team Picks • Feito a partir da planilha Mugiwara Team Picks (Dota 2) — Hero Pool, Equipes, Counters, Listas, Players, Drafts e Meta (OpenDota ao vivo + snapshot Dota2ProTracker). Retratos oficiais dos heróis (Valve/Steam), incluídos no próprio site.</footer>
@@ -2734,187 +2767,6 @@ function initSyncPanel(){
 }
 
 
-// ---------- Sincronização via Google Planilha (Apps Script) ----------
-// Os dados ficam numa planilha do Victor; um Apps Script publicado por ele
-// (apps-script/Code.gs) entrega/atualiza o JSON exigindo a senha compartilhada.
-// Nenhum token/senha real fica no código público: a URL abaixo pode ser
-// preenchida depois (URL não é segredo) e a senha é digitada 1x por aparelho.
-var SHEET_SYNC_URL=""; // <- preencher com a URL /exec do Apps Script do Victor
-var SHEET_CFG_KEY="mugiwara-sheet-config-v1", SHEET_STATE_KEY="mugiwara-sheet-state-v1";
-var sheetVersion=null, sheetDirty=false, sheetTimer=null, sheetPollTimer=null, sheetBusy=false, sheetPendingRemote=null;
-try{ var _shs=JSON.parse(localStorage.getItem(SHEET_STATE_KEY)||"null"); if(_shs){ if(typeof _shs.version==="number")sheetVersion=_shs.version; sheetDirty=!!_shs.dirty; } }catch(e){}
-function sheetCfg(){ try{ return JSON.parse(localStorage.getItem(SHEET_CFG_KEY)||"null"); }catch(e){ return null; } }
-function sheetUrl(){ var c=sheetCfg(); return (c&&c.url)||SHEET_SYNC_URL||""; }
-function sheetConnected(){ var c=sheetCfg(); return !!(sheetUrl()&&c&&c.senha); }
-function sheetSaveState(extra){
-  var st={}; try{ st=JSON.parse(localStorage.getItem(SHEET_STATE_KEY)||"{}"); }catch(e){}
-  st.version=sheetVersion; st.dirty=sheetDirty; if(extra)for(var k in extra)st[k]=extra[k];
-  try{ localStorage.setItem(SHEET_STATE_KEY,JSON.stringify(st)); }catch(e){}
-}
-function setSheetStatus(msg,cls){
-  var el=document.getElementById("sheetSyncStatus"); if(!el)return;
-  el.textContent=msg; el.className="sync-status"+(cls?" "+cls:"");
-  document.querySelectorAll('[data-tab-link="sync"]').forEach(function(a){a.classList.toggle("sync-alert",cls==="conflict"||cls==="err");});
-  var last=document.getElementById("sheetSyncLast");
-  if(last){ var st={}; try{ st=JSON.parse(localStorage.getItem(SHEET_STATE_KEY)||"{}"); }catch(e){} last.textContent=st.lastSync?("Última sincronização com a planilha: "+st.lastSync):""; }
-}
-function sheetFetch(payload){
-  var c=sheetCfg(); payload.senha=c?c.senha:"";
-  // text/plain evita preflight de CORS; o Apps Script lê o corpo como JSON.
-  return fetch(sheetUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
-    .then(function(r){ if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); });
-}
-function sheetApplyRemote(remote,version){
-  backupLocalData("antes de baixar a versão da planilha");
-  sheetVersion=version; sheetDirty=false; sheetSaveState({lastSync:new Date().toLocaleString("pt-BR")});
-  applyRemoteData(remote); // grava no localStorage e re-renderiza, sem disparar novo envio
-  setSheetStatus("✓ Dados atualizados a partir da planilha","ok");
-}
-function sheetEnterConflict(remote,version,msg){
-  sheetPendingRemote={data:remote,version:version};
-  setSheetStatus("⚠ Conflito de sincronização com a planilha","conflict");
-  var box=document.getElementById("sheetSyncConflict");
-  if(box){ box.classList.add("open"); var t=document.getElementById("sheetSyncConflictText"); if(t)t.textContent=msg+" Escolha: manter os dados DESTE aparelho (envia por cima da planilha) ou baixar o da planilha (substitui este aparelho — um backup local é guardado antes)."; }
-}
-function sheetPushNow(force){
-  if(!sheetConnected()||sheetBusy)return Promise.resolve();
-  sheetBusy=true;
-  setSheetStatus("Sincronizando — enviando alterações pra planilha…","busy");
-  var payload={action:"put",data:DATA};
-  if(!force&&typeof sheetVersion==="number")payload.baseVersion=sheetVersion;
-  return sheetFetch(payload).then(function(res){
-    sheetBusy=false;
-    if(res&&res.ok){
-      sheetVersion=res.version; sheetDirty=false; sheetSaveState({lastSync:new Date().toLocaleString("pt-BR")});
-      setSheetStatus("✓ Sincronizado com a planilha","ok");
-      return;
-    }
-    if(res&&res.erro==="senha"){ setSheetStatus("Erro: senha recusada pela planilha — confira a senha combinada.","err"); return; }
-    if(res&&res.erro==="conflito"){
-      // Outra pessoa salvou antes: busca a versão dela e pede a escolha.
-      return sheetFetch({action:"get"}).then(function(g){
-        if(g&&g.ok&&validateSyncData(g.data))sheetEnterConflict(g.data,g.version,"A planilha mudou (outro aparelho salvou antes) e este aparelho tem alterações não enviadas.");
-        else setSheetStatus("Erro ao ler a planilha depois do conflito.","err");
-      });
-    }
-    setSheetStatus("Erro ao enviar pra planilha — suas edições continuam salvas neste aparelho.","err");
-  }).catch(function(err){
-    sheetBusy=false;
-    setSheetStatus("Erro ao enviar pra planilha: "+(err&&err.message?err.message:"sem conexão")+" — suas edições continuam salvas neste aparelho e serão reenviadas.","err");
-  });
-}
-function sheetOnLocalSave(){
-  if(!sheetConnected()||syncApplying)return;
-  sheetDirty=true; sheetSaveState({});
-  setSheetStatus("Alterações neste aparelho aguardando envio pra planilha…","busy");
-  if(sheetTimer)clearTimeout(sheetTimer);
-  sheetTimer=setTimeout(function(){ sheetPushNow(false); },2500);
-}
-function sheetCheckRemote(manual,firstConnect){
-  if(!sheetConnected()||sheetBusy)return Promise.resolve();
-  sheetBusy=true;
-  if(manual||firstConnect)setSheetStatus("Verificando a planilha…","busy");
-  return sheetFetch({action:"get"}).then(function(res){
-    sheetBusy=false;
-    if(!res||!res.ok){
-      if(res&&res.erro==="senha")setSheetStatus("Erro: senha recusada pela planilha — confira a senha combinada.","err");
-      else setSheetStatus("Erro ao verificar a planilha — suas edições continuam salvas neste aparelho.","err");
-      return;
-    }
-    if(!res.data){
-      // Planilha vazia: primeira conexão semeia com os dados deste aparelho.
-      sheetVersion=res.version||0; sheetDirty=true; sheetSaveState({});
-      return sheetPushNow(true).then(function(){ if(manual||firstConnect)toast("Planilha conectada — dados deste aparelho enviados"); });
-    }
-    if(!validateSyncData(res.data)){ setSheetStatus("Erro: os dados na planilha não têm o formato esperado — nada foi alterado.","err"); return; }
-    if(typeof sheetVersion==="number"&&res.version===sheetVersion){
-      if(sheetDirty)return sheetPushNow(false); // pendente deste aparelho, planilha não mudou
-      setSheetStatus("✓ Sincronizado com a planilha","ok");
-      return;
-    }
-    var sameAsLocal=JSON.stringify(res.data)===JSON.stringify(DATA);
-    if(sameAsLocal){
-      sheetVersion=res.version; sheetDirty=false; sheetSaveState({lastSync:new Date().toLocaleString("pt-BR")});
-      setSheetStatus("✓ Sincronizado com a planilha","ok");
-      return;
-    }
-    if(sheetDirty||firstConnect){
-      sheetEnterConflict(res.data,res.version,firstConnect
-        ?"A planilha já tem dados e eles são diferentes dos deste aparelho."
-        :"A planilha tem uma versão mais nova e este aparelho tem alterações não enviadas.");
-      return;
-    }
-    // Não interrompe quem está digitando: espera o próximo ciclo.
-    var ae=document.activeElement;
-    if(!manual&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
-    sheetApplyRemote(res.data,res.version);
-    if(manual)toast("Dados da planilha aplicados neste aparelho");
-  }).catch(function(err){
-    sheetBusy=false;
-    if(manual||firstConnect)setSheetStatus("Erro ao verificar a planilha: "+(err&&err.message?err.message:"sem conexão"),"err");
-  });
-}
-function initSheetSyncPanel(){
-  var urlEl=document.getElementById("sheetSyncUrl"), passEl=document.getElementById("sheetSyncPass");
-  var c=sheetCfg();
-  if(urlEl)urlEl.value=sheetUrl();
-  if(passEl&&c&&c.senha)passEl.value=c.senha;
-  if(sheetConnected()){
-    setSheetStatus("Conectado à planilha — verificando…","busy");
-    sheetCheckRemote(false,false);
-  }else{
-    setSheetStatus("Não conectado — o site está salvando só neste aparelho, como sempre.");
-  }
-  var conn=document.getElementById("sheetSyncConnect");
-  if(conn)conn.addEventListener("click",function(){
-    var url=(urlEl.value||"").trim()||SHEET_SYNC_URL;
-    var senha=(passEl.value||"").trim();
-    if(!url){ toast("Cole a URL do Apps Script (termina em /exec)"); return; }
-    if(!senha){ toast("Digite a senha compartilhada"); return; }
-    try{ localStorage.setItem(SHEET_CFG_KEY,JSON.stringify({url:url,senha:senha})); }catch(e){}
-    sheetVersion=null; sheetDirty=false; sheetSaveState({});
-    setSheetStatus("Conectando à planilha…","busy");
-    sheetCheckRemote(true,true);
-  });
-  var now=document.getElementById("sheetSyncNow");
-  if(now)now.addEventListener("click",function(){
-    if(!sheetConnected()){ toast("Conecte primeiro (URL + senha)"); return; }
-    if(sheetDirty)sheetPushNow(false); else sheetCheckRemote(true,false);
-  });
-  var disc=document.getElementById("sheetSyncDisconnect");
-  if(disc)disc.addEventListener("click",function(){
-    askConfirm("Desconectar a planilha?","A URL e a senha serão apagadas DESTE aparelho e o site volta a salvar só localmente. Os dados na planilha e neste aparelho não são apagados.",function(){
-      try{ localStorage.removeItem(SHEET_CFG_KEY); localStorage.removeItem(SHEET_STATE_KEY); }catch(e){}
-      sheetVersion=null; sheetDirty=false; sheetPendingRemote=null;
-      if(sheetTimer)clearTimeout(sheetTimer);
-      if(passEl)passEl.value=""; if(urlEl)urlEl.value=SHEET_SYNC_URL;
-      var box=document.getElementById("sheetSyncConflict"); if(box)box.classList.remove("open");
-      setSheetStatus("Não conectado — o site está salvando só neste aparelho, como sempre.");
-      toast("Planilha desconectada neste aparelho");
-    });
-  });
-  var keep=document.getElementById("sheetSyncKeepLocal");
-  if(keep)keep.addEventListener("click",function(){
-    var box=document.getElementById("sheetSyncConflict"); if(box)box.classList.remove("open");
-    sheetPendingRemote=null; sheetDirty=true; sheetSaveState({});
-    sheetPushNow(true);
-  });
-  var take=document.getElementById("sheetSyncTakeRemote");
-  if(take)take.addEventListener("click",function(){
-    var box=document.getElementById("sheetSyncConflict"); if(box)box.classList.remove("open");
-    if(sheetPendingRemote){ var pr=sheetPendingRemote; sheetPendingRemote=null; sheetApplyRemote(pr.data,pr.version); }
-    else sheetCheckRemote(true,false);
-  });
-  window.addEventListener("focus",function(){ if(sheetConnected()&&!sheetDirty)sheetCheckRemote(false,false); });
-  document.addEventListener("visibilitychange",function(){ if(!document.hidden&&sheetConnected()&&!sheetDirty)sheetCheckRemote(false,false); });
-  window.addEventListener("online",function(){ if(sheetConnected()){ if(sheetDirty)sheetPushNow(false); else sheetCheckRemote(false,false); } });
-  if(sheetPollTimer)clearInterval(sheetPollTimer);
-  sheetPollTimer=setInterval(function(){
-    if(document.hidden||!sheetConnected())return;
-    if(sheetDirty)sheetPushNow(false); else sheetCheckRemote(false,false);
-  },30000);
-}
-
 // ---------- Scouting rápido via OpenDota ----------
 var OD_HERO_BY_ID=null, scoutHeroes=[], scoutLabel="";
 function ensureHeroIdMap(){
@@ -3053,6 +2905,151 @@ function loadScoutPlayer(accountId,knownName){
   }).catch(function(err){ setScoutStatus("Erro ao carregar o jogador: "+(err&&err.message?err.message:"sem conexão"),"err"); });
 }
 
+
+// ---------- Tela de senha ----------
+function sha256Hex(text){
+  if(!window.crypto||!crypto.subtle)return Promise.reject(new Error("SHA-256 indisponível neste navegador"));
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+  });
+}
+function lockSite(){
+  try{ localStorage.removeItem("mugiwara-site-unlock-v1"); }catch(e){}
+  var lock=document.getElementById("siteLock");
+  if(lock)lock.classList.remove("hidden");
+  document.body.classList.add("site-locked");
+  var input=document.getElementById("siteLockPassword");
+  if(input){ input.value=""; setTimeout(function(){input.focus();},50); }
+}
+function unlockSite(){
+  try{ localStorage.setItem("mugiwara-site-unlock-v1",SITE_PASSWORD_HASH); }catch(e){}
+  var lock=document.getElementById("siteLock");
+  if(lock)lock.classList.add("hidden");
+  document.body.classList.remove("site-locked");
+}
+(function initSiteLock(){
+  var form=document.getElementById("siteLockForm");
+  if(form)form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var input=document.getElementById("siteLockPassword");
+    var err=document.getElementById("siteLockError");
+    if(err)err.textContent="";
+    sha256Hex(input?input.value:"").then(function(hash){
+      if(hash===SITE_PASSWORD_HASH){ unlockSite(); }
+      else if(err){ err.textContent="Senha incorreta. Tente de novo."; if(input){input.select();input.focus();} }
+    }).catch(function(){ if(err)err.textContent="Não foi possível verificar a senha neste navegador."; });
+  });
+  var again=document.getElementById("siteLockAgain");
+  if(again)again.addEventListener("click",lockSite);
+})();
+
+// ---------- Sincronização em tempo real via Firebase Realtime Database ----------
+// Usa a API REST + streaming (EventSource) do Realtime Database, sem SDK.
+// FIREBASE_CONFIG fica no topo do arquivo; sem databaseURL, nada é enviado
+// e o site continua funcionando com localStorage, como antes.
+var FIREBASE_STATE_KEY="mugiwara-firebase-state-v1";
+var firebaseTimer=null, firebaseDirty=false, firebaseApplying=false, firebasePendingRemote=null, firebaseSource=null;
+var firebaseClientId=(function(){
+  try{
+    var id=localStorage.getItem("mugiwara-client-id-v1");
+    if(!id){ id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem("mugiwara-client-id-v1",id); }
+    return id;
+  }catch(e){ return "c"+Date.now().toString(36); }
+})();
+try{ var _fbs=JSON.parse(localStorage.getItem(FIREBASE_STATE_KEY)||"null"); if(_fbs)firebaseDirty=!!_fbs.dirty; }catch(e){}
+function firebaseConfigured(){ return !!(window.FIREBASE_CONFIG&&FIREBASE_CONFIG.databaseURL); }
+function firebaseUrl(){ return String(FIREBASE_CONFIG.databaseURL).replace(/\/+$/,"")+"/mugiwara.json"; }
+function firebaseSaveState(extra){
+  var st={}; try{ st=JSON.parse(localStorage.getItem(FIREBASE_STATE_KEY)||"{}"); }catch(e){}
+  st.dirty=firebaseDirty; if(extra)for(var k in extra)st[k]=extra[k];
+  try{ localStorage.setItem(FIREBASE_STATE_KEY,JSON.stringify(st)); }catch(e){}
+}
+function setFirebaseStatus(msg,cls){
+  var el=document.getElementById("firebaseSyncStatus"); if(!el)return;
+  el.textContent=msg; el.className="sync-status"+(cls?" "+cls:"");
+  var last=document.getElementById("firebaseSyncLast");
+  if(last){ var st={}; try{ st=JSON.parse(localStorage.getItem(FIREBASE_STATE_KEY)||"{}"); }catch(e){} last.textContent=st.lastSync?("Última sincronização: "+st.lastSync):""; }
+}
+function isEditingField(){
+  var a=document.activeElement;
+  return !!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"||a.isContentEditable));
+}
+function applyFirebaseRemote(remote){
+  if(!remote||typeof remote.payload!=="string")return;
+  if(remote.clientId===firebaseClientId)return;
+  var parsed; try{ parsed=JSON.parse(remote.payload); }catch(e){ return; }
+  if(!validateSyncData(parsed))return;
+  if(JSON.stringify(parsed)===JSON.stringify(DATA))return;
+  if(isEditingField()){ firebasePendingRemote=remote; setFirebaseStatus("Nova versão recebida — será aplicada ao sair do campo atual.","busy"); return; }
+  backupLocalData("antes de aplicar versão do Firebase");
+  firebaseApplying=true;
+  DATA=parsed;
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(DATA)); }catch(e){}
+  firebaseApplying=false; firebaseDirty=false; firebaseSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+  renderAll(); renderDraft();
+  setFirebaseStatus("✓ Atualizado em tempo real","ok");
+}
+function firebasePushNow(){
+  if(!firebaseConfigured()||firebaseApplying)return Promise.resolve();
+  if(!navigator.onLine){ firebaseDirty=true; firebaseSaveState({}); setFirebaseStatus("Sem internet — edição salva neste aparelho e sobe quando a conexão voltar.","err"); return Promise.resolve(); }
+  setFirebaseStatus("Enviando edição…","busy");
+  var body={payload:JSON.stringify(DATA),updatedAt:Date.now(),clientId:firebaseClientId};
+  return fetch(firebaseUrl(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    firebaseDirty=false; firebaseSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+    setFirebaseStatus("✓ Sincronizado em tempo real","ok");
+  }).catch(function(err){
+    firebaseDirty=true; firebaseSaveState({});
+    setFirebaseStatus("Erro ao enviar ("+(err&&err.message?err.message:"sem conexão")+") — edição salva neste aparelho.","err");
+  });
+}
+function firebaseOnLocalSave(){
+  if(!firebaseConfigured()||firebaseApplying)return;
+  firebaseDirty=true; firebaseSaveState({});
+  if(firebaseTimer)clearTimeout(firebaseTimer);
+  firebaseTimer=setTimeout(firebasePushNow,500);
+}
+function initFirebaseSync(){
+  if(!firebaseConfigured()){
+    setFirebaseStatus("Aguardando a configuração do Firebase — por enquanto, salvando só neste aparelho.");
+    return;
+  }
+  setFirebaseStatus("Conectando à sincronização em tempo real…","busy");
+  fetch(firebaseUrl()).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(remote){
+    if(!remote){
+      // Banco vazio: semeia com os dados deste aparelho (primeira abertura no PC do Victor).
+      firebaseDirty=true; return firebasePushNow();
+    }
+    if(firebaseDirty){ return firebasePushNow(); } // última escrita vence
+    applyFirebaseRemote(remote);
+    setFirebaseStatus("✓ Sincronizado em tempo real","ok");
+  }).catch(function(err){
+    setFirebaseStatus("Erro ao conectar ("+(err&&err.message?err.message:"sem conexão")+") — salvando neste aparelho.","err");
+  });
+  try{
+    firebaseSource=new EventSource(firebaseUrl());
+    var onEvent=function(ev){
+      try{
+        var msg=JSON.parse(ev.data);
+        if(msg&&msg.data&&typeof msg.data==="object"&&typeof msg.data.payload==="string")applyFirebaseRemote(msg.data);
+        else if(msg&&msg.path==="/"&&msg.data===null){ /* apagado remotamente: mantém local */ }
+      }catch(e){}
+    };
+    firebaseSource.addEventListener("put",onEvent);
+    firebaseSource.addEventListener("patch",onEvent);
+    firebaseSource.onerror=function(){ if(firebaseConfigured())setFirebaseStatus("Reconectando à sincronização…","busy"); };
+  }catch(e){}
+  window.addEventListener("online",function(){ if(firebaseDirty)firebasePushNow(); });
+  document.addEventListener("focusout",function(){
+    setTimeout(function(){
+      if(firebasePendingRemote&&!isEditingField()){ var r=firebasePendingRemote; firebasePendingRemote=null; applyFirebaseRemote(r); }
+    },50);
+  });
+}
+
 // ---------- Ganchos nos renders/salvamentos existentes ----------
 (function(){
   var _renderAll=renderAll;
@@ -3064,12 +3061,12 @@ function loadScoutPlayer(accountId,knownName){
   var _renderD2PT=renderD2PT;
   renderD2PT=function(){ _renderD2PT(); decorateInfo(); };
   var _saveData=saveData;
-  saveData=function(m){ _saveData(m); syncOnLocalSave(); sheetOnLocalSave(); };
+  saveData=function(m){ _saveData(m); syncOnLocalSave(); firebaseOnLocalSave(); };
   var _saveSilent=saveSilent;
-  saveSilent=function(){ _saveSilent(); syncOnLocalSave(); sheetOnLocalSave(); };
+  saveSilent=function(){ _saveSilent(); syncOnLocalSave(); firebaseOnLocalSave(); };
 })();
 initSyncPanel();
-initSheetSyncPanel();
+initFirebaseSync();
 initScouting();
 renderAll();
 renderDraft();
