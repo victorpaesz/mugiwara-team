@@ -891,6 +891,37 @@ span.info-btn{border:1.5px solid #2dd4bf;background:rgba(15,42,39,.85);color:#2d
       <p>A edição fica <strong>sempre ligada</strong>. O primeiro botão só oculta os controles para uma visualização limpa. As edições são <strong>salvas automaticamente neste navegador</strong> (neste aparelho); exportar gera um backup para importar em outro navegador/aparelho.</p>
     </div>
     <p id="saveStatus" style="color:var(--muted);font-size:12.5px;margin:8px 2px 0"></p>
+    <div class="sync-card" id="sheetSyncPanel">
+      <h3>📗 Sincronização automática (Google Planilha)</h3>
+      <p>Jeito estilo Google Sheets: os dados ficam numa <strong>planilha do Victor</strong> e o site lê/escreve nela sozinho. Editou aqui, aparece no outro aparelho; seu amigo editou na casa dele, aparece aqui — <strong>sem token</strong>, só uma senha compartilhada digitada <strong>uma vez por aparelho</strong>.</p>
+      <p class="sync-status" id="sheetSyncStatus">Não conectado — o site está salvando só neste aparelho, como sempre.</p>
+      <p id="sheetSyncLast" style="margin:2px 0 0"></p>
+      <div class="sync-grid" style="grid-template-columns:1fr 1fr">
+        <div><label for="sheetSyncUrl">URL do Apps Script (termina em /exec)</label><input id="sheetSyncUrl" type="text" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div>
+        <div><label for="sheetSyncPass">Senha compartilhada</label><input id="sheetSyncPass" type="password" placeholder="a senha combinada com o Victor" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="sync-actions">
+        <button class="ebtn on" id="sheetSyncConnect" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">🔗 Conectar</button>
+        <button class="ebtn" id="sheetSyncNow" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">↻ Sincronizar agora</button>
+        <button class="ebtn danger" id="sheetSyncDisconnect" type="button" style="border:1px solid rgba(248,113,113,.6);background:var(--surface2);color:var(--red);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Desconectar</button>
+      </div>
+      <div class="sync-conflict" id="sheetSyncConflict">
+        <p style="margin-top:0"><strong>⚠ Conflito:</strong> <span id="sheetSyncConflictText"></span></p>
+        <div class="sync-actions" style="margin-top:6px">
+          <button class="ebtn on" id="sheetSyncKeepLocal" type="button" style="border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Manter este aparelho (enviar por cima)</button>
+          <button class="ebtn" id="sheetSyncTakeRemote" type="button" style="border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer">Baixar o da planilha (substituir este)</button>
+        </div>
+      </div>
+      <details>
+        <summary>Como funciona</summary>
+        <ol>
+          <li>Na <b>primeira conexão</b>, faça isso no aparelho onde os dados estão certos: se a planilha estiver vazia, os dados deste aparelho são enviados pra ela (nada se perde).</li>
+          <li>Depois disso, toda edição salva neste aparelho na hora e é <b>enviada sozinha</b> pra planilha em alguns segundos. Ao abrir o site, voltar pra aba ou a cada ~30 segundos, o site confere se tem versão nova e aplica.</li>
+          <li>Se dois aparelhos editarem <b>ao mesmo tempo</b>, aparece o aviso de conflito aqui em cima — nada é sobrescrito em silêncio, e um backup local é guardado antes de baixar a outra versão.</li>
+          <li>A URL e a senha ficam guardadas <b>só neste aparelho</b> (localStorage). A sincronização via GitHub abaixo continua disponível como backup, mas não é mais necessária.</li>
+        </ol>
+      </details>
+    </div>
     <div class="sync-card" id="syncPanel">
       <h3>☁ Sincronização entre aparelhos (GitHub)</h3>
       <p>Sem sincronização, suas edições ficam <strong>só neste navegador/aparelho</strong>. Conectando um repositório de dados do GitHub, o PC e o celular passam a enxergar os <strong>mesmos dados</strong>: salvou aqui, o outro aparelho baixa ao abrir/focar a página; salvou lá, este baixa — com proteção contra conflito (nunca sobrescreve em silêncio).</p>
@@ -2702,6 +2733,188 @@ function initSyncPanel(){
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&syncConnected&&!syncDirty)syncCheckRemote(false); });
 }
 
+
+// ---------- Sincronização via Google Planilha (Apps Script) ----------
+// Os dados ficam numa planilha do Victor; um Apps Script publicado por ele
+// (apps-script/Code.gs) entrega/atualiza o JSON exigindo a senha compartilhada.
+// Nenhum token/senha real fica no código público: a URL abaixo pode ser
+// preenchida depois (URL não é segredo) e a senha é digitada 1x por aparelho.
+var SHEET_SYNC_URL=""; // <- preencher com a URL /exec do Apps Script do Victor
+var SHEET_CFG_KEY="mugiwara-sheet-config-v1", SHEET_STATE_KEY="mugiwara-sheet-state-v1";
+var sheetVersion=null, sheetDirty=false, sheetTimer=null, sheetPollTimer=null, sheetBusy=false, sheetPendingRemote=null;
+try{ var _shs=JSON.parse(localStorage.getItem(SHEET_STATE_KEY)||"null"); if(_shs){ if(typeof _shs.version==="number")sheetVersion=_shs.version; sheetDirty=!!_shs.dirty; } }catch(e){}
+function sheetCfg(){ try{ return JSON.parse(localStorage.getItem(SHEET_CFG_KEY)||"null"); }catch(e){ return null; } }
+function sheetUrl(){ var c=sheetCfg(); return (c&&c.url)||SHEET_SYNC_URL||""; }
+function sheetConnected(){ var c=sheetCfg(); return !!(sheetUrl()&&c&&c.senha); }
+function sheetSaveState(extra){
+  var st={}; try{ st=JSON.parse(localStorage.getItem(SHEET_STATE_KEY)||"{}"); }catch(e){}
+  st.version=sheetVersion; st.dirty=sheetDirty; if(extra)for(var k in extra)st[k]=extra[k];
+  try{ localStorage.setItem(SHEET_STATE_KEY,JSON.stringify(st)); }catch(e){}
+}
+function setSheetStatus(msg,cls){
+  var el=document.getElementById("sheetSyncStatus"); if(!el)return;
+  el.textContent=msg; el.className="sync-status"+(cls?" "+cls:"");
+  document.querySelectorAll('[data-tab-link="sync"]').forEach(function(a){a.classList.toggle("sync-alert",cls==="conflict"||cls==="err");});
+  var last=document.getElementById("sheetSyncLast");
+  if(last){ var st={}; try{ st=JSON.parse(localStorage.getItem(SHEET_STATE_KEY)||"{}"); }catch(e){} last.textContent=st.lastSync?("Última sincronização com a planilha: "+st.lastSync):""; }
+}
+function sheetFetch(payload){
+  var c=sheetCfg(); payload.senha=c?c.senha:"";
+  // text/plain evita preflight de CORS; o Apps Script lê o corpo como JSON.
+  return fetch(sheetUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+    .then(function(r){ if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); });
+}
+function sheetApplyRemote(remote,version){
+  backupLocalData("antes de baixar a versão da planilha");
+  sheetVersion=version; sheetDirty=false; sheetSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+  applyRemoteData(remote); // grava no localStorage e re-renderiza, sem disparar novo envio
+  setSheetStatus("✓ Dados atualizados a partir da planilha","ok");
+}
+function sheetEnterConflict(remote,version,msg){
+  sheetPendingRemote={data:remote,version:version};
+  setSheetStatus("⚠ Conflito de sincronização com a planilha","conflict");
+  var box=document.getElementById("sheetSyncConflict");
+  if(box){ box.classList.add("open"); var t=document.getElementById("sheetSyncConflictText"); if(t)t.textContent=msg+" Escolha: manter os dados DESTE aparelho (envia por cima da planilha) ou baixar o da planilha (substitui este aparelho — um backup local é guardado antes)."; }
+}
+function sheetPushNow(force){
+  if(!sheetConnected()||sheetBusy)return Promise.resolve();
+  sheetBusy=true;
+  setSheetStatus("Sincronizando — enviando alterações pra planilha…","busy");
+  var payload={action:"put",data:DATA};
+  if(!force&&typeof sheetVersion==="number")payload.baseVersion=sheetVersion;
+  return sheetFetch(payload).then(function(res){
+    sheetBusy=false;
+    if(res&&res.ok){
+      sheetVersion=res.version; sheetDirty=false; sheetSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+      setSheetStatus("✓ Sincronizado com a planilha","ok");
+      return;
+    }
+    if(res&&res.erro==="senha"){ setSheetStatus("Erro: senha recusada pela planilha — confira a senha combinada.","err"); return; }
+    if(res&&res.erro==="conflito"){
+      // Outra pessoa salvou antes: busca a versão dela e pede a escolha.
+      return sheetFetch({action:"get"}).then(function(g){
+        if(g&&g.ok&&validateSyncData(g.data))sheetEnterConflict(g.data,g.version,"A planilha mudou (outro aparelho salvou antes) e este aparelho tem alterações não enviadas.");
+        else setSheetStatus("Erro ao ler a planilha depois do conflito.","err");
+      });
+    }
+    setSheetStatus("Erro ao enviar pra planilha — suas edições continuam salvas neste aparelho.","err");
+  }).catch(function(err){
+    sheetBusy=false;
+    setSheetStatus("Erro ao enviar pra planilha: "+(err&&err.message?err.message:"sem conexão")+" — suas edições continuam salvas neste aparelho e serão reenviadas.","err");
+  });
+}
+function sheetOnLocalSave(){
+  if(!sheetConnected()||syncApplying)return;
+  sheetDirty=true; sheetSaveState({});
+  setSheetStatus("Alterações neste aparelho aguardando envio pra planilha…","busy");
+  if(sheetTimer)clearTimeout(sheetTimer);
+  sheetTimer=setTimeout(function(){ sheetPushNow(false); },2500);
+}
+function sheetCheckRemote(manual,firstConnect){
+  if(!sheetConnected()||sheetBusy)return Promise.resolve();
+  sheetBusy=true;
+  if(manual||firstConnect)setSheetStatus("Verificando a planilha…","busy");
+  return sheetFetch({action:"get"}).then(function(res){
+    sheetBusy=false;
+    if(!res||!res.ok){
+      if(res&&res.erro==="senha")setSheetStatus("Erro: senha recusada pela planilha — confira a senha combinada.","err");
+      else setSheetStatus("Erro ao verificar a planilha — suas edições continuam salvas neste aparelho.","err");
+      return;
+    }
+    if(!res.data){
+      // Planilha vazia: primeira conexão semeia com os dados deste aparelho.
+      sheetVersion=res.version||0; sheetDirty=true; sheetSaveState({});
+      return sheetPushNow(true).then(function(){ if(manual||firstConnect)toast("Planilha conectada — dados deste aparelho enviados"); });
+    }
+    if(!validateSyncData(res.data)){ setSheetStatus("Erro: os dados na planilha não têm o formato esperado — nada foi alterado.","err"); return; }
+    if(typeof sheetVersion==="number"&&res.version===sheetVersion){
+      if(sheetDirty)return sheetPushNow(false); // pendente deste aparelho, planilha não mudou
+      setSheetStatus("✓ Sincronizado com a planilha","ok");
+      return;
+    }
+    var sameAsLocal=JSON.stringify(res.data)===JSON.stringify(DATA);
+    if(sameAsLocal){
+      sheetVersion=res.version; sheetDirty=false; sheetSaveState({lastSync:new Date().toLocaleString("pt-BR")});
+      setSheetStatus("✓ Sincronizado com a planilha","ok");
+      return;
+    }
+    if(sheetDirty||firstConnect){
+      sheetEnterConflict(res.data,res.version,firstConnect
+        ?"A planilha já tem dados e eles são diferentes dos deste aparelho."
+        :"A planilha tem uma versão mais nova e este aparelho tem alterações não enviadas.");
+      return;
+    }
+    // Não interrompe quem está digitando: espera o próximo ciclo.
+    var ae=document.activeElement;
+    if(!manual&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+    sheetApplyRemote(res.data,res.version);
+    if(manual)toast("Dados da planilha aplicados neste aparelho");
+  }).catch(function(err){
+    sheetBusy=false;
+    if(manual||firstConnect)setSheetStatus("Erro ao verificar a planilha: "+(err&&err.message?err.message:"sem conexão"),"err");
+  });
+}
+function initSheetSyncPanel(){
+  var urlEl=document.getElementById("sheetSyncUrl"), passEl=document.getElementById("sheetSyncPass");
+  var c=sheetCfg();
+  if(urlEl)urlEl.value=sheetUrl();
+  if(passEl&&c&&c.senha)passEl.value=c.senha;
+  if(sheetConnected()){
+    setSheetStatus("Conectado à planilha — verificando…","busy");
+    sheetCheckRemote(false,false);
+  }else{
+    setSheetStatus("Não conectado — o site está salvando só neste aparelho, como sempre.");
+  }
+  var conn=document.getElementById("sheetSyncConnect");
+  if(conn)conn.addEventListener("click",function(){
+    var url=(urlEl.value||"").trim()||SHEET_SYNC_URL;
+    var senha=(passEl.value||"").trim();
+    if(!url){ toast("Cole a URL do Apps Script (termina em /exec)"); return; }
+    if(!senha){ toast("Digite a senha compartilhada"); return; }
+    try{ localStorage.setItem(SHEET_CFG_KEY,JSON.stringify({url:url,senha:senha})); }catch(e){}
+    sheetVersion=null; sheetDirty=false; sheetSaveState({});
+    setSheetStatus("Conectando à planilha…","busy");
+    sheetCheckRemote(true,true);
+  });
+  var now=document.getElementById("sheetSyncNow");
+  if(now)now.addEventListener("click",function(){
+    if(!sheetConnected()){ toast("Conecte primeiro (URL + senha)"); return; }
+    if(sheetDirty)sheetPushNow(false); else sheetCheckRemote(true,false);
+  });
+  var disc=document.getElementById("sheetSyncDisconnect");
+  if(disc)disc.addEventListener("click",function(){
+    askConfirm("Desconectar a planilha?","A URL e a senha serão apagadas DESTE aparelho e o site volta a salvar só localmente. Os dados na planilha e neste aparelho não são apagados.",function(){
+      try{ localStorage.removeItem(SHEET_CFG_KEY); localStorage.removeItem(SHEET_STATE_KEY); }catch(e){}
+      sheetVersion=null; sheetDirty=false; sheetPendingRemote=null;
+      if(sheetTimer)clearTimeout(sheetTimer);
+      if(passEl)passEl.value=""; if(urlEl)urlEl.value=SHEET_SYNC_URL;
+      var box=document.getElementById("sheetSyncConflict"); if(box)box.classList.remove("open");
+      setSheetStatus("Não conectado — o site está salvando só neste aparelho, como sempre.");
+      toast("Planilha desconectada neste aparelho");
+    });
+  });
+  var keep=document.getElementById("sheetSyncKeepLocal");
+  if(keep)keep.addEventListener("click",function(){
+    var box=document.getElementById("sheetSyncConflict"); if(box)box.classList.remove("open");
+    sheetPendingRemote=null; sheetDirty=true; sheetSaveState({});
+    sheetPushNow(true);
+  });
+  var take=document.getElementById("sheetSyncTakeRemote");
+  if(take)take.addEventListener("click",function(){
+    var box=document.getElementById("sheetSyncConflict"); if(box)box.classList.remove("open");
+    if(sheetPendingRemote){ var pr=sheetPendingRemote; sheetPendingRemote=null; sheetApplyRemote(pr.data,pr.version); }
+    else sheetCheckRemote(true,false);
+  });
+  window.addEventListener("focus",function(){ if(sheetConnected()&&!sheetDirty)sheetCheckRemote(false,false); });
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden&&sheetConnected()&&!sheetDirty)sheetCheckRemote(false,false); });
+  window.addEventListener("online",function(){ if(sheetConnected()){ if(sheetDirty)sheetPushNow(false); else sheetCheckRemote(false,false); } });
+  if(sheetPollTimer)clearInterval(sheetPollTimer);
+  sheetPollTimer=setInterval(function(){
+    if(document.hidden||!sheetConnected())return;
+    if(sheetDirty)sheetPushNow(false); else sheetCheckRemote(false,false);
+  },30000);
+}
+
 // ---------- Scouting rápido via OpenDota ----------
 var OD_HERO_BY_ID=null, scoutHeroes=[], scoutLabel="";
 function ensureHeroIdMap(){
@@ -2851,11 +3064,12 @@ function loadScoutPlayer(accountId,knownName){
   var _renderD2PT=renderD2PT;
   renderD2PT=function(){ _renderD2PT(); decorateInfo(); };
   var _saveData=saveData;
-  saveData=function(m){ _saveData(m); syncOnLocalSave(); };
+  saveData=function(m){ _saveData(m); syncOnLocalSave(); sheetOnLocalSave(); };
   var _saveSilent=saveSilent;
-  saveSilent=function(){ _saveSilent(); syncOnLocalSave(); };
+  saveSilent=function(){ _saveSilent(); syncOnLocalSave(); sheetOnLocalSave(); };
 })();
 initSyncPanel();
+initSheetSyncPanel();
 initScouting();
 renderAll();
 renderDraft();
