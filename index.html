@@ -387,6 +387,8 @@ body.editing .ed-flex{display:flex!important}
 .mini-line.g0{background:#DCEBD4}.mini-line.g1{background:#BEDCAE}
 .mini-line.y0{background:#FFF3CF}.mini-line.y1{background:#FFE79A}
 .sheet-sub{font-size:10.5px;color:#44546A;margin-left:42px;line-height:1.25;word-break:break-word}
+.sheet-mini-head.flex-auto-head{background:#EDE9FE;color:#4C1D95}
+.flex-auto-empty{font-size:12px;color:#44546A;padding:8px 10px;line-height:1.35}
 .sheet-edit{gap:8px;align-items:center;padding:8px 10px;border-top:1px dashed var(--line);flex-wrap:wrap}
 body.editing .sheet-edit{display:flex!important}
 @media(max-width:1080px){
@@ -726,15 +728,15 @@ body.site-locked{overflow:hidden}
 
   <section id="hero-pool" class="tab-section active" data-tab="hero-pool">
     <div class="sec-head"><div><h2>Hero Pool</h2><p>No formato da planilha: funções nas colunas, tiers nas linhas. Tier S é o núcleo do draft; Tier A completa as opções.</p></div></div>
-    <p class="edit-hint">✎ Planilha editável: clique num <strong>herói</strong> para trocar, remover, marcar Blind/Flex ou mover de tier/função • clique num <strong>espaço vazio</strong> para adicionar • ✕ remove direto. Salva na hora.</p>
-    <div class="tier-legend" aria-label="Legenda de tiers e tags"><span class="lg-s">S — Verde</span><span class="lg-a">A — Amarelo</span><span class="lg-b">B — Vermelho</span><span class="lg-p">Polir — Azul</span><span style="background:var(--surface2);color:var(--text);border:1px solid var(--line)">B = Blind <span class="tag tag-b">B</span></span><span style="background:var(--surface2);color:var(--text);border:1px solid var(--line)">F = Flex <span class="tag tag-f">F</span></span></div>
+    <p class="edit-hint">✎ Planilha editável: clique num <strong>herói</strong> para trocar, remover, marcar Blind ou mover de tier/função — o <strong>Flex é automático</strong>: herói em 2+ posições aparece sozinho ao lado, com as posições (ex.: Flex 1/4) • clique num <strong>espaço vazio</strong> para adicionar • ✕ remove direto. Salva na hora.</p>
+    <div class="tier-legend" aria-label="Legenda de tiers e tags"><span class="lg-s">S — Verde</span><span class="lg-a">A — Amarelo</span><span class="lg-b">B — Vermelho</span><span class="lg-p">Treinar — Azul</span><span style="background:var(--surface2);color:var(--text);border:1px solid var(--line)">B = Blind <span class="tag tag-b">B</span></span><span style="background:var(--surface2);color:var(--text);border:1px solid var(--line)">F = Flex <span class="tag tag-f">F</span></span></div>
     <div class="sheet-layout">
       <div class="sheet-main"><div id="poolWrap"></div></div>
       <aside class="sheet-side">
         <div class="sheet-side-block">
           <div class="sheet-side-title">Flex / Blind</div>
           <div id="flexWrap"></div>
-          <button class="addbtn ed" id="addFlexGroup" type="button">+ Novo grupo Flex/Blind</button>
+          <button class="addbtn ed" id="addFlexGroup" type="button">+ Novo grupo Blind</button>
         </div>
         <div class="sheet-side-block">
           <div class="sheet-side-title">Combos</div>
@@ -1070,7 +1072,7 @@ pool:[
   {role:ROLES[3],heroes:[H("Ringmaster"),H("Earth Spirit"),H("Tusk"),H("Spirit Breaker"),H("Grimstroke")]},
   {role:ROLES[4],heroes:[H("Crystal Maiden"),H("Disruptor")]}]},
  {id:"B",label:"Tier B — Em observação",sub:"Heróis em teste antes de subir de tier",cls:"b",roles:emptyRoles()},
- {id:"Polir",label:"Polir — Precisam de treino",sub:"Em âmbar/laranja: dominar antes de usar em jogo oficial",cls:"polir",roles:emptyRoles()}
+ {id:"Treinar",label:"Treinar — Precisam de treino",sub:"Em âmbar/laranja: dominar antes de usar em jogo oficial",cls:"polir",roles:emptyRoles()}
 ],
 flex:[
  {title:"Suporte — Blind",heroes:[H("Dark Willow","B"),H("Rubick","B")]},
@@ -1141,6 +1143,10 @@ players:[
 var LS_KEY="htpicks-data-v4";
 var LS_OLD_KEYS=["htpicks-data-v3"];
 function clone(o){return JSON.parse(JSON.stringify(o));}
+// Migração 23/12/2026: tier "Polir" virou "Treinar" (pedido do Victor).
+// Roda em toda entrada de dados (localStorage, importação, GitHub e Firebase)
+// para não perder os heróis já salvos/sincronizados com o nome antigo.
+function migrateTierNames(d){if(!d||!Array.isArray(d.pool))return d;d.pool.forEach(function(t){if(t.id==="Polir")t.id="Treinar";if(t.label)t.label=String(t.label).replace(/Polir/g,"Treinar");});return d;}
 var DATA=clone(DEFAULT_DATA);
 try{
   var savedRaw=localStorage.getItem(LS_KEY);
@@ -1157,7 +1163,7 @@ try{
   if(savedRaw){
     var parsed=JSON.parse(savedRaw);
     if(parsed&&parsed.pool&&parsed.counters&&parsed.ranking&&parsed.players){
-      DATA=parsed;
+      DATA=migrateTierNames(parsed);
       if(!Array.isArray(DATA.teams))DATA.teams=[];
       // Limpeza pós-campeonato: só os dados vindos da chave antiga perdem as equipes.
       // Equipes cadastradas já nesta versão (chave nova) são mantidas normalmente.
@@ -1219,7 +1225,7 @@ function poolMoveOptions(){var out=[];DATA.pool.forEach(function(t,ti){t.roles.f
 function flexMoveOptions(){return DATA.flex.map(function(g,gi){return {v:String(gi),label:g.title};});}
 
 // ============ Render: Hero Pool (layout de planilha) ============
-var SHEET_PAD={S:7,A:7,B:5,Polir:5};
+var SHEET_PAD={S:7,A:7,B:5,Treinar:5,Polir:5};
 function shortRole(role){return (role||"").split("•")[0].trim();}
 function flexShortTitle(title){var p=(title||"").split("—")[0].trim();if(/^sup/i.test(p))return "Sup";return p||"Grupo";}
 function flexSubText(h,g){
@@ -1229,6 +1235,28 @@ function flexSubText(h,g){
   if(h.t==="F")return "Flex";
   return "";
 }
+// Flex automático (23/12/2026, pedido do Victor): derivado só da exibição,
+// a partir do Hero Pool. Herói em 2+ posições distintas (HC=1, MID=2, OFF=3,
+// SUP 4=4, SUP 5=5) aparece sozinho no Flex, ex.: Windranger 1/4.
+// Nada é gravado nos dados salvos/sincronizados por causa disso.
+function autoFlexHeroes(){
+  var byKey={}, order=[];
+  DATA.pool.forEach(function(tier){
+    tier.roles.forEach(function(role,ri){
+      role.heroes.forEach(function(h){
+        var name=canon(h.n), k=norm(name);
+        if(!byKey[k]){byKey[k]={name:name,pos:{}};order.push(k);}
+        byKey[k].pos[ri+1]=true;
+      });
+    });
+  });
+  var out=[];
+  order.forEach(function(k){
+    var pos=Object.keys(byKey[k].pos).map(Number).sort(function(a,b){return a-b;});
+    if(pos.length>=2)out.push({name:byKey[k].name,pos:pos,label:"Flex "+pos.join("/")});
+  });
+  return out;
+}
 function renderPool(){
   var wrap=document.getElementById("poolWrap");var html="";
   html+='<div class="sheet-scroll"><div class="sheet-table">';
@@ -1237,7 +1265,7 @@ function renderPool(){
   DATA.pool.forEach(function(tier,ti){
     var rows=SHEET_PAD[tier.id]||5;
     tier.roles.forEach(function(r){if(r.heroes.length>rows)rows=r.heroes.length;});
-    var label=tier.id==="Polir"?"POLIR":"TIER "+tier.id;
+    var label=(tier.id==="Treinar"||tier.id==="Polir")?"TREINAR":"TIER "+tier.id;
     html+='<div class="sheet-tier-label sheet-label-'+tier.cls+'">'+esc(label)+'</div>';
     tier.roles.forEach(function(role,ri){
       html+='<div class="sheet-cell sheet-cell-'+tier.cls+'">';
@@ -1251,31 +1279,54 @@ function renderPool(){
   });
   html+='</div></div>';
   wrap.innerHTML=html;
-  // Flex / Blind — colunas Sup | Core como na planilha
+  // Flex automático (derivado do Hero Pool) + Blind/grupos manuais.
+  // Os grupos manuais salvos são preservados; herói que já está no Flex
+  // automático não é repetido no grupo manual (volta a aparecer lá se a
+  // duplicação de posições sair do Hero Pool).
   var fw=document.getElementById("flexWrap");var fh="";
+  var autoFlex=autoFlexHeroes();
+  var autoKeys={};autoFlex.forEach(function(a){autoKeys[norm(a.name)]=true;});
+  fh+='<div class="sheet-mini" style="grid-template-columns:minmax(0,1fr)">';
+  fh+='<div class="sheet-mini-head flex-auto-head">Flex automático</div>';
+  if(autoFlex.length){
+    autoFlex.forEach(function(a,ai){
+      fh+='<div class="sheet-mini-cell mini-line g'+(ai%2)+'">';
+      fh+='<div class="sheet-line"><span class="chip" data-hero="'+esc(norm(a.name))+'">'+faceHTML(a.name)+'<span class="cname">'+esc(a.name)+'</span></span></div>';
+      fh+='<div class="sheet-sub">'+esc(a.label)+'</div>';
+      fh+='</div>';
+    });
+  }else{
+    fh+='<div class="sheet-mini-cell mini-line g0"><div class="flex-auto-empty">Nenhum herói em 2+ posições no Hero Pool.</div></div>';
+  }
+  fh+='</div>';
   if(DATA.flex.length){
-    var maxFlex=0;DATA.flex.forEach(function(g){if(g.heroes.length>maxFlex)maxFlex=g.heroes.length;});
-    var fRows=Math.max(10,maxFlex);
-    fh+='<div class="sheet-mini" style="grid-template-columns:repeat('+DATA.flex.length+',minmax(0,1fr))">';
-    DATA.flex.forEach(function(g){fh+='<div class="sheet-mini-head">'+esc(flexShortTitle(g.title))+'</div>';});
-    for(var fi=0;fi<fRows;fi++){
-      var fCls=(fi<7||fi<maxFlex)?("g"+(fi%2)):("y"+(fi%2));
-      DATA.flex.forEach(function(g,gi){
-        var h=g.heroes[fi];
-        if(h){
-          fh+='<div class="sheet-mini-cell mini-line '+fCls+'">';
-          fh+='<div class="sheet-line">'+heroChip(h,'data-loc="flex" data-g="'+gi+'" data-idx="'+fi+'"',{tag:true,move:moveSelHTML("flex",String(gi),flexMoveOptions())})+'</div>';
-          var sub=flexSubText(h,g);
-          if(sub)fh+='<div class="sheet-sub">'+esc(sub)+'</div>';
-          fh+='</div>';
-        }else{
-          fh+='<div class="sheet-mini-cell mini-line '+fCls+' mini-blank-add" data-act="add" data-loc="flex" data-g="'+gi+'" title="Adicionar herói neste grupo" role="button" tabindex="0"><span class="blank-plus ed">+ herói</span></div>';
-        }
-      });
+    var displayGroups=DATA.flex.map(function(g,gi){
+      return {g:g,gi:gi,heroes:g.heroes.map(function(h,idx){return {h:h,idx:idx};}).filter(function(x){return !autoKeys[norm(canon(x.h.n))];})};
+    }).filter(function(dg){return dg.heroes.length>0;});
+    if(displayGroups.length){
+      var maxFlex=0;displayGroups.forEach(function(dg){if(dg.heroes.length>maxFlex)maxFlex=dg.heroes.length;});
+      var fRows=Math.max(10,maxFlex);
+      fh+='<div class="sheet-mini" style="grid-template-columns:repeat('+displayGroups.length+',minmax(0,1fr))">';
+      displayGroups.forEach(function(dg){fh+='<div class="sheet-mini-head">'+esc(flexShortTitle(dg.g.title))+'</div>';});
+      for(var fi=0;fi<fRows;fi++){
+        var fCls=(fi<7||fi<maxFlex)?("g"+(fi%2)):("y"+(fi%2));
+        displayGroups.forEach(function(dg){
+          var x=dg.heroes[fi];
+          if(x){
+            fh+='<div class="sheet-mini-cell mini-line '+fCls+'">';
+            fh+='<div class="sheet-line">'+heroChip(x.h,'data-loc="flex" data-g="'+dg.gi+'" data-idx="'+x.idx+'"',{tag:true,move:moveSelHTML("flex",String(dg.gi),flexMoveOptions())})+'</div>';
+            var sub=flexSubText(x.h,dg.g);
+            if(sub)fh+='<div class="sheet-sub">'+esc(sub)+'</div>';
+            fh+='</div>';
+          }else{
+            fh+='<div class="sheet-mini-cell mini-line '+fCls+' mini-blank-add" data-act="add" data-loc="flex" data-g="'+dg.gi+'" title="Adicionar herói neste grupo" role="button" tabindex="0"><span class="blank-plus ed">+ herói</span></div>';
+          }
+        });
+      }
+      fh+='</div>';
     }
-    fh+='</div>';
     DATA.flex.forEach(function(g,gi){
-      fh+='<div class="sheet-edit ed"><input class="nameedit" style="margin:0;flex:1 1 120px" data-act="flextitle" data-g="'+gi+'" value="'+esc(g.title)+'" aria-label="Nome do grupo Flex/Blind"><button type="button" class="xbtn ed" data-act="delflexgroup" data-g="'+gi+'" title="Excluir grupo">✕</button><button type="button" class="addbtn ed" data-act="add" data-loc="flex" data-g="'+gi+'" style="width:auto;margin:0">+ herói</button></div>';
+      fh+='<div class="sheet-edit ed"><input class="nameedit" style="margin:0;flex:1 1 120px" data-act="flextitle" data-g="'+gi+'" value="'+esc(g.title)+'" aria-label="Nome do grupo Blind"><button type="button" class="xbtn ed" data-act="delflexgroup" data-g="'+gi+'" title="Excluir grupo">✕</button><button type="button" class="addbtn ed" data-act="add" data-loc="flex" data-g="'+gi+'" style="width:auto;margin:0">+ herói</button></div>';
     });
   }
   fw.innerHTML=fh;
@@ -1765,7 +1816,7 @@ document.getElementById("importBtn").addEventListener("click",function(){documen
 document.getElementById("importFile").addEventListener("change",function(){
   var f=this.files&&this.files[0];if(!f)return;
   var reader=new FileReader();
-  reader.onload=function(){try{var parsed=JSON.parse(reader.result);if(!parsed||!parsed.pool||!parsed.teams||!parsed.counters||!parsed.ranking||!parsed.players)throw new Error("formato");if(parsed.ranking.some(function(r){return !r||!Array.isArray(r.s);})){parsed.ranking=clone(DEFAULT_DATA.ranking);}DATA=parsed;saveData("Dados importados e salvos neste navegador");renderAll();}catch(e){toast("Arquivo inválido — nada foi alterado");}};
+  reader.onload=function(){try{var parsed=JSON.parse(reader.result);if(!parsed||!parsed.pool||!parsed.teams||!parsed.counters||!parsed.ranking||!parsed.players)throw new Error("formato");if(parsed.ranking.some(function(r){return !r||!Array.isArray(r.s);})){parsed.ranking=clone(DEFAULT_DATA.ranking);}DATA=migrateTierNames(parsed);saveData("Dados importados e salvos neste navegador");renderAll();}catch(e){toast("Arquivo inválido — nada foi alterado");}};
   reader.readAsText(f);this.value="";
 });
 document.getElementById("resetBtn").addEventListener("click",function(){
@@ -2319,8 +2370,8 @@ function poolInfoFor(name){
   return out;
 }
 function allPoolTierMap(){
-  var m={}, pri={S:4,A:3,B:2,Polir:1};
-  DATA.pool.forEach(function(t){ t.roles.forEach(function(r){ r.heroes.forEach(function(h){ var k=norm(canon(h.n)); if(!m[k]||pri[t.id]>pri[m[k].tier])m[k]={tier:t.id,role:r.role}; }); }); });
+  var m={}, pri={S:4,A:3,B:2,Treinar:1,Polir:1};
+  DATA.pool.forEach(function(t){ t.roles.forEach(function(r){ r.heroes.forEach(function(h){ var k=norm(canon(h.n)); if(!m[k]||(pri[t.id]||0)>(pri[m[k].tier]||0))m[k]={tier:t.id,role:r.role}; }); }); });
   return m;
 }
 function d2ptBestFor(name){
@@ -2357,7 +2408,9 @@ function openHeroSheet(rawName){
   if(pool.length){ html+='<div class="hs-chips">'+pool.map(function(p){ return '<span class="hs-chip">Tier '+esc(p.tier)+' • '+esc(p.role)+(p.tag?' • '+(p.tag==="B"?"Blind":"Flex"):"")+'</span>'; }).join("")+'</div>'; }
   else html+='<p class="hs-note">Não está na Hero Pool no momento.</p>';
   var flexHits=[];
-  DATA.flex.forEach(function(g){ g.heroes.forEach(function(h){ if(norm(canon(h.n))===norm(name))flexHits.push(g.title+(h.t?" ("+(h.t==="B"?"Blind":"Flex")+")":"")); }); });
+  var _auto=autoFlexHeroes().filter(function(a){return norm(a.name)===norm(name);})[0];
+  if(_auto)flexHits.push(_auto.label+" (automático)");
+  DATA.flex.forEach(function(g){ g.heroes.forEach(function(h){ if(norm(canon(h.n))===norm(name)&&!_auto)flexHits.push(g.title+(h.t?" ("+(h.t==="B"?"Blind":"Flex")+")":"")); }); });
   var comboHits=[];
   DATA.combos.forEach(function(c,ci){ var has=c.heroes.some(function(h){return norm(canon(h.n))===norm(name);}); if(has){ var partners=c.heroes.filter(function(h){return norm(canon(h.n))!==norm(name);}).map(function(h){return h.n;}); comboHits.push("Combo "+(ci+1)+(partners.length?": com "+partners.join(", "):" (solo)")+(c.note?" — "+c.note:"")); } });
   if(flexHits.length||comboHits.length){
@@ -2632,7 +2685,7 @@ function downloadJSON(obj,filename){
 }
 function applyRemoteData(remote){
   syncApplying=true;
-  DATA=remote;
+  DATA=migrateTierNames(remote);
   try{ localStorage.setItem(LS_KEY,JSON.stringify(DATA)); }catch(e){}
   syncApplying=false; syncDirty=false;
   renderAll(); renderDraft();
@@ -2984,7 +3037,7 @@ function applyFirebaseRemote(remote){
   if(isEditingField()){ firebasePendingRemote=remote; setFirebaseStatus("Nova versão recebida — será aplicada ao sair do campo atual.","busy"); return; }
   backupLocalData("antes de aplicar versão do Firebase");
   firebaseApplying=true;
-  DATA=parsed;
+  DATA=migrateTierNames(parsed);
   try{ localStorage.setItem(LS_KEY,JSON.stringify(DATA)); }catch(e){}
   firebaseApplying=false; firebaseDirty=false; firebaseSaveState({lastSync:new Date().toLocaleString("pt-BR")});
   renderAll(); renderDraft();
