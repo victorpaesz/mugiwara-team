@@ -734,7 +734,11 @@ body.site-locked{overflow:hidden}
       <div class="sheet-main"><div id="poolWrap"></div></div>
       <aside class="sheet-side">
         <div class="sheet-side-block">
-          <div class="sheet-side-title">Flex / Blind</div>
+          <div class="sheet-side-title">Flex</div>
+          <div id="autoFlexWrap"></div>
+        </div>
+        <div class="sheet-side-block">
+          <div class="sheet-side-title">Blind</div>
           <div id="flexWrap"></div>
           <button class="addbtn ed" id="addFlexGroup" type="button">+ Novo grupo Blind</button>
         </div>
@@ -1279,55 +1283,52 @@ function renderPool(){
   });
   html+='</div></div>';
   wrap.innerHTML=html;
-  // Flex automático (derivado do Hero Pool) + Blind/grupos manuais.
-  // Os grupos manuais salvos são preservados; herói que já está no Flex
-  // automático não é repetido no grupo manual (volta a aparecer lá se a
-  // duplicação de posições sair do Hero Pool).
-  var fw=document.getElementById("flexWrap");var fh="";
+  // Flex automático (derivado do Hero Pool), em seção própria.
+  var aw=document.getElementById("autoFlexWrap");var ah="";
   var autoFlex=autoFlexHeroes();
-  var autoKeys={};autoFlex.forEach(function(a){autoKeys[norm(a.name)]=true;});
-  fh+='<div class="sheet-mini" style="grid-template-columns:minmax(0,1fr)">';
-  fh+='<div class="sheet-mini-head flex-auto-head">Flex automático</div>';
+  ah+='<div class="sheet-mini" style="grid-template-columns:minmax(0,1fr)">';
+  ah+='<div class="sheet-mini-head flex-auto-head">Flex automático</div>';
   if(autoFlex.length){
     autoFlex.forEach(function(a,ai){
-      fh+='<div class="sheet-mini-cell mini-line g'+(ai%2)+'">';
-      fh+='<div class="sheet-line"><span class="chip" data-hero="'+esc(norm(a.name))+'">'+faceHTML(a.name)+'<span class="cname">'+esc(a.name)+'</span></span></div>';
-      fh+='<div class="sheet-sub">'+esc(a.label)+'</div>';
-      fh+='</div>';
+      ah+='<div class="sheet-mini-cell mini-line g'+(ai%2)+'">';
+      ah+='<div class="sheet-line"><span class="chip" data-hero="'+esc(norm(a.name))+'">'+faceHTML(a.name)+'<span class="cname">'+esc(a.name)+'</span></span></div>';
+      ah+='<div class="sheet-sub">'+esc(a.label)+'</div>';
+      ah+='</div>';
     });
   }else{
-    fh+='<div class="sheet-mini-cell mini-line g0"><div class="flex-auto-empty">Nenhum herói em 2+ posições no Hero Pool.</div></div>';
+    ah+='<div class="sheet-mini-cell mini-line g0"><div class="flex-auto-empty">Nenhum herói em 2+ posições no Hero Pool.</div></div>';
   }
-  fh+='</div>';
+  ah+='</div>';
+  aw.innerHTML=ah;
+  // Blind: grupos manuais salvos, seção própria, TODOS os heróis visíveis
+  // (mesmo quem também está no Flex automático — são listas diferentes).
+  var fw=document.getElementById("flexWrap");var fh="";
   if(DATA.flex.length){
-    var displayGroups=DATA.flex.map(function(g,gi){
-      return {g:g,gi:gi,heroes:g.heroes.map(function(h,idx){return {h:h,idx:idx};}).filter(function(x){return !autoKeys[norm(canon(x.h.n))];})};
-    }).filter(function(dg){return dg.heroes.length>0;});
-    if(displayGroups.length){
-      var maxFlex=0;displayGroups.forEach(function(dg){if(dg.heroes.length>maxFlex)maxFlex=dg.heroes.length;});
-      var fRows=Math.max(10,maxFlex);
-      fh+='<div class="sheet-mini" style="grid-template-columns:repeat('+displayGroups.length+',minmax(0,1fr))">';
-      displayGroups.forEach(function(dg){fh+='<div class="sheet-mini-head">'+esc(flexShortTitle(dg.g.title))+'</div>';});
-      for(var fi=0;fi<fRows;fi++){
-        var fCls=(fi<7||fi<maxFlex)?("g"+(fi%2)):("y"+(fi%2));
-        displayGroups.forEach(function(dg){
-          var x=dg.heroes[fi];
-          if(x){
-            fh+='<div class="sheet-mini-cell mini-line '+fCls+'">';
-            fh+='<div class="sheet-line">'+heroChip(x.h,'data-loc="flex" data-g="'+dg.gi+'" data-idx="'+x.idx+'"',{tag:true,move:moveSelHTML("flex",String(dg.gi),flexMoveOptions())})+'</div>';
-            var sub=flexSubText(x.h,dg.g);
-            if(sub)fh+='<div class="sheet-sub">'+esc(sub)+'</div>';
-            fh+='</div>';
-          }else{
-            fh+='<div class="sheet-mini-cell mini-line '+fCls+' mini-blank-add" data-act="add" data-loc="flex" data-g="'+dg.gi+'" title="Adicionar herói neste grupo" role="button" tabindex="0"><span class="blank-plus ed">+ herói</span></div>';
-          }
-        });
-      }
-      fh+='</div>';
+    var maxFlex=0;DATA.flex.forEach(function(g){if(g.heroes.length>maxFlex)maxFlex=g.heroes.length;});
+    var fRows=Math.max(10,maxFlex);
+    fh+='<div class="sheet-mini" style="grid-template-columns:repeat('+DATA.flex.length+',minmax(0,1fr))">';
+    DATA.flex.forEach(function(g){fh+='<div class="sheet-mini-head">'+esc(flexShortTitle(g.title))+'</div>';});
+    for(var fi=0;fi<fRows;fi++){
+      var fCls=(fi<7||fi<maxFlex)?("g"+(fi%2)):("y"+(fi%2));
+      DATA.flex.forEach(function(g,gi){
+        var h=g.heroes[fi];
+        if(h){
+          fh+='<div class="sheet-mini-cell mini-line '+fCls+'">';
+          fh+='<div class="sheet-line">'+heroChip(h,'data-loc="flex" data-g="'+gi+'" data-idx="'+fi+'"',{tag:true,move:moveSelHTML("flex",String(gi),flexMoveOptions())})+'</div>';
+          var sub=flexSubText(h,g);
+          if(sub)fh+='<div class="sheet-sub">'+esc(sub)+'</div>';
+          fh+='</div>';
+        }else{
+          fh+='<div class="sheet-mini-cell mini-line '+fCls+' mini-blank-add" data-act="add" data-loc="flex" data-g="'+gi+'" title="Adicionar herói neste grupo" role="button" tabindex="0"><span class="blank-plus ed">+ herói</span></div>';
+        }
+      });
     }
+    fh+='</div>';
     DATA.flex.forEach(function(g,gi){
       fh+='<div class="sheet-edit ed"><input class="nameedit" style="margin:0;flex:1 1 120px" data-act="flextitle" data-g="'+gi+'" value="'+esc(g.title)+'" aria-label="Nome do grupo Blind"><button type="button" class="xbtn ed" data-act="delflexgroup" data-g="'+gi+'" title="Excluir grupo">✕</button><button type="button" class="addbtn ed" data-act="add" data-loc="flex" data-g="'+gi+'" style="width:auto;margin:0">+ herói</button></div>';
     });
+  }else{
+    fh+='<div class="flex-auto-empty">Nenhum grupo Blind. Use “+ Novo grupo Blind” abaixo para criar.</div>';
   }
   fw.innerHTML=fh;
   // Combos — pares em duas colunas como na planilha
@@ -2410,7 +2411,7 @@ function openHeroSheet(rawName){
   var flexHits=[];
   var _auto=autoFlexHeroes().filter(function(a){return norm(a.name)===norm(name);})[0];
   if(_auto)flexHits.push(_auto.label+" (automático)");
-  DATA.flex.forEach(function(g){ g.heroes.forEach(function(h){ if(norm(canon(h.n))===norm(name)&&!_auto)flexHits.push(g.title+(h.t?" ("+(h.t==="B"?"Blind":"Flex")+")":"")); }); });
+  DATA.flex.forEach(function(g){ g.heroes.forEach(function(h){ if(norm(canon(h.n))===norm(name))flexHits.push(g.title+(h.t?" ("+(h.t==="B"?"Blind":"Flex")+")":"")); }); });
   var comboHits=[];
   DATA.combos.forEach(function(c,ci){ var has=c.heroes.some(function(h){return norm(canon(h.n))===norm(name);}); if(has){ var partners=c.heroes.filter(function(h){return norm(canon(h.n))!==norm(name);}).map(function(h){return h.n;}); comboHits.push("Combo "+(ci+1)+(partners.length?": com "+partners.join(", "):" (solo)")+(c.note?" — "+c.note:"")); } });
   if(flexHits.length||comboHits.length){
