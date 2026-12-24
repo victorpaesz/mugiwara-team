@@ -745,14 +745,14 @@ body.site-locked{overflow:hidden}
     <div class="global-results" id="globalResults" role="listbox" aria-label="Resultados da busca global"></div>
   </div>
   <nav class="nav" id="mainNav">
-    <a href="#hero-pool" class="active" data-tab-link="hero-pool">Hero Pool</a><a href="#equipes" data-tab-link="equipes">Equipes</a><a href="#counters" data-tab-link="counters">Counters</a><a href="#ranking" data-tab-link="ranking">Funções</a><a href="#draft" data-tab-link="draft">Draft Live</a><a href="#sandbox" data-tab-link="sandbox">Sandbox</a><a href="#meta" data-tab-link="meta">Meta</a><a href="#sync" data-tab-link="sync">Sync</a>
+    <a href="#hero-pool" class="active" data-tab-link="hero-pool">Hero Pool</a><a href="#equipes" data-tab-link="equipes">Equipes</a><a href="#counters" data-tab-link="counters">Counters</a><a href="#ranking" data-tab-link="ranking">Funções</a><a href="#draft" data-tab-link="draft">Draft Live</a><a href="#sandbox" data-tab-link="sandbox">Picks</a><a href="#meta" data-tab-link="meta">Meta</a><a href="#sync" data-tab-link="sync">Sync</a>
   </nav>
 </div></header>
 
 <div class="wrap">
   <div class="hero">
     <h1>Cross Guild <span>— Dota 2</span></h1>
-    <p>Hero pool, scouting, counters, notas por função, sandbox e o meta ao vivo — tudo <strong>editável direto, estilo planilha</strong>: clique num herói para trocar, num espaço vazio para adicionar, e digite as notas nas células. Toda mudança aparece na hora nas outras abas e <strong>salva automaticamente</strong>.</p>
+    <p>Hero pool, scouting, counters, notas por função, picks e o meta ao vivo — tudo <strong>editável direto, estilo planilha</strong>: clique num herói para trocar, num espaço vazio para adicionar, e digite as notas nas células. Toda mudança aparece na hora nas outras abas e <strong>salva automaticamente</strong>.</p>
     <div class="stats-row" id="statsRow"></div>
   </div>
 
@@ -930,8 +930,8 @@ body.site-locked{overflow:hidden}
 
 
   <section id="sandbox" class="tab-section" data-tab="sandbox">
-    <div class="sec-head"><div><h2>Sandbox</h2><p>Cole um print com <strong>Ctrl+V</strong> e escreva as anotações ao lado, estilo planilha. Dá para ter vários blocos de imagem + anotação.</p></div></div>
-    <div class="sandbox-paste" id="sandboxPaste" tabindex="0" role="button" aria-label="Área para colar imagem da sandbox">
+    <div class="sec-head"><div><h2>Picks</h2><p>Cole um print com <strong>Ctrl+V</strong> e escreva as anotações ao lado, estilo planilha. Dá para ter vários blocos de imagem + anotação.</p></div></div>
+    <div class="sandbox-paste" id="sandboxPaste" tabindex="0" role="button" aria-label="Área para colar imagem dos picks">
       <b>Clique aqui e aperte Ctrl+V</b>
       <p>Também dá para arrastar uma imagem para cá ou escolher um arquivo. A imagem é reduzida/comprimida antes de salvar e sincronizar.</p>
     </div>
@@ -1043,7 +1043,7 @@ body.site-locked{overflow:hidden}
     </details>
   </section>
 
-  <footer>Cross Guild • Hero Pool, Equipes, Counters, Listas, Drafts, Sandbox e Meta (OpenDota ao vivo + snapshot Dota2ProTracker). Retratos oficiais dos heróis (Valve/Steam), incluídos no próprio site.</footer>
+  <footer>Cross Guild • Hero Pool, Equipes, Counters, Listas, Drafts, Picks e Meta (OpenDota ao vivo + snapshot Dota2ProTracker). Retratos oficiais dos heróis (Valve/Steam), incluídos no próprio site.</footer>
 </div>
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Navegação inferior">
@@ -1052,7 +1052,7 @@ body.site-locked{overflow:hidden}
   <a href="#counters" data-tab-link="counters"><span>⚔</span>Counters</a>
   <a href="#ranking" data-tab-link="ranking"><span>🏆</span>Funções</a>
   <a href="#draft" data-tab-link="draft"><span>🎯</span>Draft</a>
-  <a href="#sandbox" data-tab-link="sandbox"><span>🗒</span>Sandbox</a>
+  <a href="#sandbox" data-tab-link="sandbox"><span>🗒</span>Picks</a>
   <a href="#meta" data-tab-link="meta"><span>📊</span>Meta</a>
   <a href="#sync" data-tab-link="sync"><span>☁</span>Sync</a>
 </nav>
@@ -1681,7 +1681,7 @@ function renderSandbox(){
     var when=b.updatedAt?new Date(b.updatedAt).toLocaleString("pt-BR"):"";
     html+='<article class="sandbox-block" data-sandbox-id="'+esc(b.id)+'">';
     html+='<div class="sandbox-media'+(b.expanded?" expanded":"")+'">';
-    if(b.image)html+='<img src="'+b.image+'" alt="Imagem colada na sandbox" title="Clique para ampliar/reduzir" data-act="sandbox-expand" data-id="'+esc(b.id)+'">';
+    if(b.image)html+='<img src="'+b.image+'" alt="Imagem colada nos picks" title="Clique para ampliar/reduzir" data-act="sandbox-expand" data-id="'+esc(b.id)+'">';
     else html+='<div class="sandbox-empty">Sem imagem neste bloco.<br>Clique neste bloco e aperte <strong>Ctrl+V</strong> para colar uma imagem aqui.</div>';
     html+='</div><div class="sandbox-side">';
     html+='<input class="sandbox-title" data-act="sandboxtitle" data-id="'+esc(b.id)+'" value="'+esc(b.title||"")+'" placeholder="Título do bloco" aria-label="Título do bloco da sandbox">';
