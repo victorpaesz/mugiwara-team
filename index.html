@@ -1094,7 +1094,7 @@ img{max-width:100%}
   </section>
 
   <section id="meta" class="tab-section" data-tab="meta">
-    <div class="sec-head"><div><h2>Meta — ao vivo + Dota2ProTracker</h2><p>Duas visões do meta atual: os números <strong>ao vivo do OpenDota</strong>, buscados toda vez que você abre esta aba, e o <strong>snapshot do Dota2ProTracker</strong> (pubs 7000+ MMR) coletado em 08/12/2026.</p></div></div>
+    <div class="sec-head"><div><h2>Meta — ao vivo (OpenDota)</h2><p>Tudo aqui é <strong>automático</strong>: os números são buscados do <strong>OpenDota</strong> ao abrir esta aba (cache de até 1h neste aparelho). O Dota2ProTracker não expõe API pública/CORS para um site estático consultar direto, então ele fica como <strong>referência manual</strong> pelos links.</p></div></div>
 
     <div class="card meta-card">
       <div class="meta-card-head"><h3>📡 Ao vivo — OpenDota</h3><button class="meta-btn" id="metaRefresh" type="button">↻ Atualizar agora</button></div>
@@ -1110,24 +1110,16 @@ img{max-width:100%}
     </div>
 
     <div class="card meta-card">
-      <div class="meta-card-head"><h3>🏆 Dota2ProTracker — snapshot do meta</h3></div>
-      <div class="snap-chips" aria-label="Resumo do snapshot">
-        <span class="snap-chip">Patch atual: 7.42a</span>
-        <span class="snap-chip">Pubs 7000+ MMR</span>
-        <span class="snap-chip">Últimos 8 dias</span>
-        <span class="snap-chip">≈ 43,7 mil partidas</span>
-        <span class="snap-chip">Radiant: 50,3% de vitórias</span>
-        <span class="snap-chip">Tabela Pubs do site intitulada 7.41f</span>
-        <span class="snap-chip">Coletado em 08/12/2026</span>
-      </div>
+      <div class="meta-card-head"><h3>🧭 Por lane — OpenDota ao vivo</h3><button class="meta-btn" id="laneMetaRefresh" type="button">↻ Atualizar agora</button></div>
+      <p class="meta-status" id="laneMetaStatus">Abra esta aba para carregar as estatísticas por lane…</p>
       <div class="meta-links">
-        <a class="meta-link" href="https://dota2protracker.com/meta" target="_blank" rel="noopener">Dota2ProTracker — Meta ↗</a>
-        <a class="meta-link" href="https://dota2protracker.com/" target="_blank" rel="noopener">Site completo — PRO • Trends • Tier List • Builds • Live • Players ↗</a>
+        <a class="meta-link" href="https://dota2protracker.com/meta" target="_blank" rel="noopener">Dota2ProTracker — Meta (referência manual) ↗</a>
+        <a class="meta-link" href="https://dota2protracker.com/" target="_blank" rel="noopener">Dota2ProTracker — site completo ↗</a>
       </div>
-      <div class="meta-high-grid" id="d2ptHighlights"></div>
-      <div class="func-sortbar" id="d2ptPosBar" aria-label="Posição do snapshot Dota2ProTracker"></div>
-      <div class="meta-scroll"><div id="d2ptTableWrap"></div></div>
-      <p class="meta-note">Top 20 por posição no snapshot: <strong>Matches</strong> = partidas na posição; <strong>Tier + Rating</strong> = D2PT Rating da posição; <strong>WR</strong> = win rate; <strong>Contest</strong> = % das partidas em que o herói foi pickado ou banido. Clique no nome do herói para abrir a página dele no Dota2ProTracker. Este bloco é um retrato de 08/12/2026 — para números novos, é só pedir uma atualização.</p>
+      <div class="meta-high-grid" id="laneHighlights"></div>
+      <div class="func-sortbar" id="lanePosBar" aria-label="Lane do meta ao vivo"></div>
+      <div class="meta-scroll"><div id="laneTableWrap"><p class="empty-note">As estatísticas por lane aparecem aqui assim que a aba Meta é aberta.</p></div></div>
+      <p class="meta-note">Top 20 por lane, buscado automaticamente do OpenDota (<strong>scenarios/laneRoles</strong>: amostra de partidas analisadas pelo OpenDota). Atenção: o OpenDota separa por <strong>lane</strong>, não por posição 1–5 — <strong>Safe lane</strong> junta pos 1 e 5, <strong>Off lane</strong> junta pos 3 e 4, <strong>Mid</strong> é a pos 2. <strong>Matches</strong> = partidas da amostra na lane; <strong>WR</strong> = win rate na lane; <strong>% na lane</strong> = participação do herói nos jogos da lane; <strong>Contest pro</strong> = % das partidas pro (heroStats) em que foi pickado ou banido. Clique no nome para abrir o herói no Dota2ProTracker.</p>
     </div>
   </section>
 
@@ -1192,7 +1184,7 @@ img{max-width:100%}
     </details>
   </section>
 
-  <footer>Cross Guild • Hero Pool, Equipes, Counters, Listas, Drafts, Picks e Meta (OpenDota ao vivo + snapshot Dota2ProTracker). Retratos oficiais dos heróis (Valve/Steam), incluídos no próprio site.</footer>
+  <footer>Cross Guild • Hero Pool, Equipes, Counters, Listas, Drafts, Picks e Meta ao vivo do OpenDota. Retratos oficiais dos heróis (Valve/Steam), incluídos no próprio site.</footer>
 </div>
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Navegação inferior">
@@ -2558,7 +2550,7 @@ window.addEventListener("popstate",function(){
 // ===== Meta — Parte 1: OpenDota ao vivo (cache 1h) =====
 var META_CACHE_KEY="mugiwara-meta-opendota-v1";
 var META_TTL=60*60*1000;
-var metaData=null, metaLoaded=false, metaLoading=false;
+var metaData=null, metaLoaded=false, metaLoading=false, metaLoadingPromise=null;
 var metaBracket="all", metaSort="wr", metaSearch="";
 var META_BRACKETS=[["all","Todas"],[8,"Immortal"],[7,"Divine"],[6,"Ancient"],[5,"Legend"],[4,"Archon"],[3,"Crusader"],[2,"Guardian"],[1,"Herald"],["pro","Pro"]];
 function fmtN(n){return (Math.round(n)||0).toLocaleString("pt-BR");}
@@ -2643,21 +2635,22 @@ function renderMetaTable(){
   wrap.innerHTML=html;
 }
 function loadMeta(force){
-  if(metaLoading)return;
+  if(metaLoading)return metaLoadingPromise||Promise.resolve();
   var cache=metaCacheRead();
   if(!force&&cache&&(Date.now()-cache.ts<META_TTL)){
     metaData=cache.data; metaLoaded=true; renderMetaTable();
     setMetaStatus("Mostrando dados salvos às "+fmtTime(cache.ts)+" (cache de até 1h) — fonte: OpenDota. Toque em Atualizar para buscar agora.");
-    return;
+    renderLaneMeta();
+    return Promise.resolve();
   }
   metaLoading=true;
   setMetaStatus("Carregando estatísticas ao vivo do OpenDota…");
   if(!metaData){var w0=document.getElementById("metaTableWrap"); if(w0)w0.innerHTML='<p class="empty-note">Carregando heróis…</p>';}
-  fetch("https://api.opendota.com/api/heroStats").then(function(r){
+  metaLoadingPromise=fetch("https://api.opendota.com/api/heroStats").then(function(r){
     if(!r.ok)throw new Error("HTTP "+r.status);
     return r.json();
   }).then(function(data){
-    metaLoading=false; metaData=data; metaLoaded=true; metaCacheWrite(data); renderMetaTable();
+    metaLoading=false; metaData=data; metaLoaded=true; metaCacheWrite(data); renderMetaTable(); renderLaneMeta();
     setMetaStatus("✓ Atualizado agora via OpenDota • "+fmtTime(Date.now()),"ok");
   }).catch(function(err){
     metaLoading=false;
@@ -2666,106 +2659,207 @@ function loadMeta(force){
       metaData=c2.data; metaLoaded=true; renderMetaTable();
       setMetaStatus("Sem conexão agora — mostrando os últimos dados salvos ("+fmtTime(c2.ts)+", OpenDota).","err");
     }else{
-      setMetaStatus("Não foi possível carregar o meta ao vivo. Verifique sua conexão e toque em Atualizar — o snapshot do Dota2ProTracker abaixo continua disponível.","err");
+      setMetaStatus("Não foi possível carregar o meta ao vivo. Verifique sua conexão e toque em Atualizar — a seção por lane abaixo também busca do OpenDota.","err");
       var w=document.getElementById("metaTableWrap");
       if(w)w.innerHTML='<p class="empty-note">⚠ Falha ao buscar os dados do OpenDota (offline?). Toque em “Atualizar agora” para tentar de novo.</p>';
       var sum=document.getElementById("metaSummary"); if(sum)sum.textContent="";
     }
   });
+  return metaLoadingPromise;
 }
-// ===== Meta — Parte 2: snapshot Dota2ProTracker (08/12/2026) =====
-// rows: [herói, matches, tier, rating, WR, contest]
-var D2PT_POS=[
-{id:"carry",label:"Carry",rows:[
-["Monkey King",8691,"S",95,52.5,62.1],["Sven",7908,"A",85,52.8,43.5],["Gyrocopter",6314,"A",82,53.6,8.7],["Morphling",5856,"A",76,52.6,25.6],["Phantom Lancer",5768,"A",76,52.6,30.4],["Slark",5565,"B",67,51.3,40.2],["Faceless Void",5373,"B",66,50.5,31.2],["Lifestealer",5285,"B",65,52.1,24.3],["Clinkz",5154,"B",64,53.6,11.4],["Medusa",5071,"B",63,52.2,16.6],["Luna",4994,"B",61,51.9,28.7],["Juggernaut",4842,"B",59,51.0,32.1],["Muerta",4757,"B",58,52.1,8.7],["Troll Warlord",4497,"B",57,51.3,29.0],["Drow Ranger",4431,"B",56,50.5,35.4],["Chaos Knight",4416,"B",56,50.9,12.6],["Riki",4312,"B",55,53.8,42.8],["Naga Siren",4238,"B",55,51.3,16.6],["Bloodseeker",4110,"B",55,52.1,25.8],["Wraith King",4087,"B",54,50.6,12.0]]},
-{id:"mid",label:"Mid",rows:[
-["Earthshaker",7574,"S",100,55.0,62.2],["Sand King",6357,"A",73,51.0,58.0],["Primal Beast",3335,"A",60,51.5,38.3],["Invoker",6078,"A",57,49.6,47.7],["Tinker",1460,"A",57,51.0,26.6],["Marci",1041,"A",55,56.2,11.8],["Riki",1578,"B",52,50.9,42.8],["Ember Spirit",2080,"B",51,52.1,11.9],["Outworld Destroyer",1685,"B",51,48.2,29.3],["Monkey King",1687,"B",51,51.8,62.1],["Queen of Pain",4432,"B",50,49.1,25.6],["Puck",2091,"B",49,51.1,15.3],["Storm Spirit",4017,"B",49,50.5,15.8],["Arc Warden",1475,"B",47,50.8,16.3],["Broodmother",1054,"B",46,50.6,18.5],["Kunkka",1262,"B",46,52.9,12.2],["Beastmaster",887,"B",45,52.5,40.8],["Viper",956,"C",41,51.0,13.2],["Tiny",1418,"C",39,49.9,14.4],["Keeper of the Light",911,"C",38,50.4,11.1]]},
-{id:"offlane",label:"Offlane",rows:[
-["Abaddon",6157,"S",98,54.4,59.5],["Omniknight",4364,"A",84,54.2,33.1],["Beastmaster",4526,"A",84,54.6,40.8],["Lycan",3221,"A",73,52.7,43.2],["Visage",912,"B",55,56.6,11.1],["Dark Seer",2378,"B",55,52.1,14.1],["Magnus",4719,"B",55,49.4,43.0],["Night Stalker",3109,"B",53,50.6,22.8],["Primal Beast",3932,"B",53,50.0,38.3],["Windranger",1291,"B",53,54.3,51.4],["Brewmaster",1575,"B",51,52.0,14.0],["Dawnbreaker",3092,"B",48,50.7,16.5],["Enigma",1070,"B",48,52.5,12.6],["Pudge",2016,"B",47,50.4,71.4],["Doom",2265,"B",46,49.9,15.6],["Kunkka",1815,"B",46,50.8,12.2],["Earthshaker",1495,"C",41,50.0,62.2],["Elder Titan",476,"C",39,51.9,7.6],["Wraith King",1171,"C",39,49.7,12.0],["Phoenix",366,"C",38,53.8,10.7]]},
-{id:"support",label:"Support",rows:[
-["Nyx Assassin",4659,"S",88,55.1,31.4],["Rubick",7064,"A",77,51.2,57.4],["Bounty Hunter",4621,"A",75,53.5,30.4],["Grimstroke",3700,"B",68,53.3,34.8],["Windranger",5318,"B",66,49.9,51.4],["Lion",2163,"C",57,51.2,36.0],["Techies",2414,"C",54,52.2,23.1],["Spirit Breaker",4200,"C",52,48.9,32.2],["Earthshaker",1588,"C",51,51.8,62.2],["Ringmaster",2104,"C",48,51.5,18.9],["Clockwerk",687,"C",43,53.3,9.9],["Shadow Demon",2282,"D",42,49.6,20.2],["Weaver",1821,"D",42,50.0,14.8],["Skywrath Mage",2728,"D",41,49.7,17.9],["Keeper of the Light",407,"C",41,54.5,11.1],["Shadow Shaman",999,"D",41,51.2,17.3],["Pugna",775,"C",41,52.0,9.4],["Silencer",934,"D",40,51.1,18.4],["Magnus",804,"C",40,50.6,43.0],["Phoenix",644,"C",40,52.3,10.7]]},
-{id:"hardsupport",label:"Hard Support",rows:[
-["Dazzle",6401,"S",100,53.4,42.1],["Oracle",2355,"A",74,55.2,14.1],["Chen",2402,"A",71,54.4,16.2],["Grimstroke",3537,"B",61,52.2,34.8],["Witch Doctor",4906,"B",59,50.1,31.6],["Ancient Apparition",4420,"B",58,49.9,31.6],["Disruptor",3884,"B",58,50.2,22.8],["Lich",3831,"B",57,50.8,24.3],["Ringmaster",2880,"B",53,51.2,18.9],["Shadow Shaman",1914,"B",53,50.9,17.3],["Rubick",1910,"B",52,52.0,57.4],["Shadow Demon",2408,"B",52,51.2,20.2],["Crystal Maiden",2682,"C",49,50.7,16.9],["Omniknight",786,"C",49,54.7,33.1],["Winter Wyvern",2940,"C",48,50.8,18.5],["Undying",1640,"C",48,50.7,14.1],["Nyx Assassin",521,"C",45,55.9,31.4],["Lion",2704,"C",45,49.8,36.0],["Io",945,"C",44,51.4,14.0],["Silencer",1884,"C",43,49.9,18.4]]}
-];
-var d2ptPos="carry", d2ptSortKey="matches", d2ptSortDir=-1;
+// ===== Meta — Parte 2: por lane, ao vivo do OpenDota (scenarios/laneRoles) =====
+// O snapshot fixo do Dota2ProTracker foi removido em 24/12/2026: o D2PT não tem
+// API pública/CORS p/ site estático, então esta seção busca do OpenDota ao abrir,
+// igual ao resto do site. Lane != posição 1-5 (safe = pos 1+5, off = pos 3+4).
+// HERO_POS_HINTS guarda só NOMES por posição (sem números) p/ distribuir heróis
+// no scouting; não é dado de meta e não aparece como estatística.
+var HERO_POS_HINTS=[{"id": "carry", "label": "Carry", "heroes": ["Monkey King", "Sven", "Gyrocopter", "Morphling", "Phantom Lancer", "Slark", "Faceless Void", "Lifestealer", "Clinkz", "Medusa", "Luna", "Juggernaut", "Muerta", "Troll Warlord", "Drow Ranger", "Chaos Knight", "Riki", "Naga Siren", "Bloodseeker", "Wraith King"]}, {"id": "mid", "label": "Mid", "heroes": ["Earthshaker", "Sand King", "Primal Beast", "Invoker", "Tinker", "Marci", "Riki", "Ember Spirit", "Outworld Destroyer", "Monkey King", "Queen of Pain", "Puck", "Storm Spirit", "Arc Warden", "Broodmother", "Kunkka", "Beastmaster", "Viper", "Tiny", "Keeper of the Light"]}, {"id": "offlane", "label": "Offlane", "heroes": ["Abaddon", "Omniknight", "Beastmaster", "Lycan", "Visage", "Dark Seer", "Magnus", "Night Stalker", "Primal Beast", "Windranger", "Brewmaster", "Dawnbreaker", "Enigma", "Pudge", "Doom", "Kunkka", "Earthshaker", "Elder Titan", "Wraith King", "Phoenix"]}, {"id": "support", "label": "Support", "heroes": ["Nyx Assassin", "Rubick", "Bounty Hunter", "Grimstroke", "Windranger", "Lion", "Techies", "Spirit Breaker", "Earthshaker", "Ringmaster", "Clockwerk", "Shadow Demon", "Weaver", "Skywrath Mage", "Keeper of the Light", "Shadow Shaman", "Pugna", "Silencer", "Magnus", "Phoenix"]}, {"id": "hardsupport", "label": "Hard Support", "heroes": ["Dazzle", "Oracle", "Chen", "Grimstroke", "Witch Doctor", "Ancient Apparition", "Disruptor", "Lich", "Ringmaster", "Shadow Shaman", "Rubick", "Shadow Demon", "Crystal Maiden", "Omniknight", "Winter Wyvern", "Undying", "Nyx Assassin", "Lion", "Io", "Silencer"]}];
 function d2ptHeroLink(name){return "https://dota2protracker.com/hero/"+encodeURIComponent(name);}
 function mhRow(name,label,bold){
   return '<div class="mh-row">'+faceHTML(name,"sm")+'<span class="lbl">'+esc(label)+'</span><b>'+bold+'</b></div>';
 }
-function renderD2PTHighlights(){
-  var el=document.getElementById("d2ptHighlights"); if(!el)return;
-  var mostPicked=[["Monkey King","Carry — Monkey King","8.691"],["Earthshaker","Mid — Earthshaker","7.574"],["Abaddon","Offlane — Abaddon","6.157"],["Rubick","Support — Rubick","7.064"],["Dazzle","Hard Support — Dazzle","6.401"]];
-  var topRating=[["Earthshaker","S",92],["Abaddon","S",90],["Monkey King","S",85],["Dazzle","A",82],["Nyx Assassin","A",79]];
+var LANE_META_LANES=[{id:1,label:"Safe lane",hint:"pos 1 + 5"},{id:2,label:"Mid",hint:"pos 2"},{id:3,label:"Off lane",hint:"pos 3 + 4"},{id:4,label:"Jungle",hint:"roam/jungle"}];
+var LANE_META_CACHE_KEY="cross-guild-lane-meta-v1";
+var LANE_META_TTL=60*60*1000;
+var laneMetaData=null, laneMetaTs=0, laneMetaLoading=false, laneMetaPromise=null;
+var laneMetaLane=1, laneSortKey="matches", laneSortDir=-1;
+function laneCacheRead(){try{var o=JSON.parse(localStorage.getItem(LANE_META_CACHE_KEY)||"null");if(o&&o.ts&&o.lanes)return o;}catch(e){}return null;}
+function laneCacheWrite(){try{localStorage.setItem(LANE_META_CACHE_KEY,JSON.stringify({ts:laneMetaTs,lanes:laneMetaData}));}catch(e){}}
+function setLaneMetaStatus(msg,cls){var el=document.getElementById("laneMetaStatus");if(el){el.textContent=msg;el.className="meta-status"+(cls?" "+cls:"");}}
+function laneAggregate(rows){
+  var lanes={};
+  (Array.isArray(rows)?rows:[]).forEach(function(r){
+    var lane=+r.lane_role, id=+r.hero_id, g=+r.games||0, w=+r.wins||0;
+    if(!lane||!id||g<=0)return;
+    if(!lanes[lane])lanes[lane]={};
+    if(!lanes[lane][id])lanes[lane][id]={id:id,games:0,wins:0};
+    lanes[lane][id].games+=g; lanes[lane][id].wins+=w;
+  });
+  var out={};
+  Object.keys(lanes).forEach(function(lane){
+    out[lane]=Object.keys(lanes[lane]).map(function(id){return lanes[lane][id];})
+      .sort(function(a,b){return b.games-a.games;});
+  });
+  return out;
+}
+function loadLaneMeta(force){
+  if(laneMetaLoading)return laneMetaPromise||Promise.resolve();
+  var cache=laneCacheRead();
+  if(!force&&cache&&(Date.now()-cache.ts<LANE_META_TTL)){
+    laneMetaData=cache.lanes; laneMetaTs=cache.ts; renderLaneMeta();
+    setLaneMetaStatus("Mostrando dados por lane salvos às "+fmtTime(cache.ts)+" (cache de até 1h) — fonte: OpenDota.");
+    return Promise.resolve();
+  }
+  laneMetaLoading=true;
+  setLaneMetaStatus("Carregando estatísticas por lane do OpenDota…");
+  laneMetaPromise=fetch("https://api.opendota.com/api/scenarios/laneRoles").then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(rows){
+    laneMetaLoading=false; laneMetaData=laneAggregate(rows); laneMetaTs=Date.now();
+    laneCacheWrite(); renderLaneMeta();
+    setLaneMetaStatus("✓ Atualizado agora via OpenDota • "+fmtTime(laneMetaTs),"ok");
+  }).catch(function(err){
+    laneMetaLoading=false;
+    var c2=laneCacheRead();
+    if(c2){
+      laneMetaData=c2.lanes; laneMetaTs=c2.ts; renderLaneMeta();
+      setLaneMetaStatus("Sem conexão agora — mostrando os últimos dados por lane salvos ("+fmtTime(c2.ts)+", OpenDota).","err");
+    }else{
+      setLaneMetaStatus("Não foi possível carregar o meta por lane. Verifique sua conexão e toque em Atualizar.","err");
+      var w=document.getElementById("laneTableWrap");
+      if(w)w.innerHTML='<p class="empty-note">⚠ Falha ao buscar os dados por lane do OpenDota (offline?). Toque em “Atualizar agora” para tentar de novo.</p>';
+    }
+  });
+  return laneMetaPromise;
+}
+function heroNameById(id){
+  var src=metaData;
+  if(!src){var c=metaCacheRead(); if(c)src=c.data;}
+  if(src){for(var i=0;i<src.length;i++){if(+src[i].id===+id)return src[i].localized_name||"";}}
+  try{if(typeof OD_HERO_BY_ID!=="undefined"&&OD_HERO_BY_ID&&OD_HERO_BY_ID[id])return OD_HERO_BY_ID[id];}catch(e){}
+  return "";
+}
+function proContestById(){
+  var src=metaData;
+  if(!src){var c=metaCacheRead(); if(c)src=c.data;}
+  var out={};
+  if(!src)return out;
+  var totalPick=0;
+  src.forEach(function(h){totalPick+=(h.pro_pick||0);});
+  var proMatches=totalPick/10;
+  if(proMatches<=0)return out;
+  src.forEach(function(h){out[h.id]=((h.pro_pick||0)+(h.pro_ban||0))/proMatches*100;});
+  return out;
+}
+function laneRowsFor(laneId){
+  if(!laneMetaData||!laneMetaData[laneId])return [];
+  var rows=laneMetaData[laneId], total=0, contest=proContestById();
+  rows.forEach(function(r){total+=r.games;});
+  return rows.map(function(r){
+    return {id:r.id,name:heroNameById(r.id),games:r.games,wins:r.wins,
+      wr:r.games>0?(r.wins/r.games*100):null,
+      share:total>0?(r.games/total*100):0,
+      contest:(contest[r.id]!=null?contest[r.id]:null)};
+  }).filter(function(r){return r.name;});
+}
+function heroLaneRows(heroId){
+  if(!laneMetaData||!heroId)return [];
+  var mine={}, totalMine=0;
+  LANE_META_LANES.forEach(function(lane){
+    var rows=laneMetaData[lane.id]||[];
+    rows.forEach(function(r){if(+r.id===+heroId){mine[lane.id]=r; totalMine+=r.games;}});
+  });
+  return LANE_META_LANES.filter(function(lane){return mine[lane.id];}).map(function(lane){
+    var r=mine[lane.id];
+    return {label:lane.label,hint:lane.hint,games:r.games,wins:r.wins,
+      wr:r.games>0?(r.wins/r.games*100):null,
+      share:totalMine>0?(r.games/totalMine*100):0};
+  }).sort(function(a,b){return b.games-a.games;});
+}
+function renderLaneHighlights(){
+  var el=document.getElementById("laneHighlights"); if(!el)return;
+  if(!laneMetaData){el.innerHTML="";return;}
   var h="";
-  h+='<div class="meta-high"><h4>Mais pickados por posição</h4>'+mostPicked.map(function(r){return mhRow(r[0],r[1],r[2]);}).join("")+'</div>';
-  h+='<div class="meta-high"><h4>Top rating geral (D2PT)</h4>'+topRating.map(function(r){return mhRow(r[0],r[0],'<span class="mtier mtier-'+r[1]+'">'+r[1]+'</span>'+r[2]);}).join("")+'</div>';
-  h+='<div class="meta-high"><h4>Pro — DreamLeague S30</h4>'
-    +mhRow("Witch Doctor","Witch Doctor — 68 partidas",'<span class="mtier mtier-S">S</span>89 · 61,8%')
-    +mhRow("Kez","Kez — 60 partidas",'<span class="mtier mtier-A">A</span>77 · 58,3%')
-    +'<p style="color:var(--muted)">169 partidas analisadas • patch 7.42 / 7.42a. WR = win rate do herói no torneio.</p></div>';
-  h+='<div class="meta-high"><h4>Trends — em alta</h4>'
-    +mhRow("Monkey King","Monkey King — pick rate 26,3%","PR +13,8%")
-    +mhRow("Faceless Void","Faceless Void — win rate subindo","WR +4,5%")+'</div>';
-  h+='<div class="meta-high"><h4>Mais contestado</h4>'
-    +mhRow("Pudge","Pudge — pick ou ban em 71,4% das partidas","71,4%")
-    +'<p style="color:var(--muted)">Contest rate = % das partidas em que o herói foi pickado ou banido (pubs 7000+ MMR).</p></div>';
-  h+='<div class="meta-high"><h4>Lado Radiant</h4><p>Radiant venceu <strong>50,3%</strong> das ≈ 43,7 mil partidas do snapshot.</p><p style="color:var(--muted)">Patch atual 7.42a; a tabela Pubs do Dota2ProTracker aparece intitulada 7.41f no site.</p></div>';
+  var most=[];
+  LANE_META_LANES.forEach(function(lane){
+    var rows=laneRowsFor(lane.id);
+    if(rows.length)most.push(mhRow(rows[0].name,lane.label+" — "+rows[0].name,fmtN(rows[0].games)));
+  });
+  if(most.length)h+='<div class="meta-high"><h4>Mais jogados por lane (amostra OpenDota)</h4>'+most.join("")+'</div>';
+  var bestWr=[];
+  LANE_META_LANES.forEach(function(lane){
+    var rows=laneRowsFor(lane.id).filter(function(r){return r.games>=300&&r.wr!=null;})
+      .sort(function(a,b){return b.wr-a.wr;});
+    if(rows.length)bestWr.push(mhRow(rows[0].name,lane.label+" — "+rows[0].name,fmtPct(rows[0].wr)));
+  });
+  if(bestWr.length)h+='<div class="meta-high"><h4>Maior WR por lane (mín. 300 jogos na amostra)</h4>'+bestWr.join("")+'</div>';
+  var contest=proContestById(), topContest=Object.keys(contest)
+    .map(function(id){return {name:heroNameById(id),v:contest[id]};})
+    .filter(function(r){return r.name;}).sort(function(a,b){return b.v-a.v;}).slice(0,5);
+  if(topContest.length)h+='<div class="meta-high"><h4>Mais contestados no pro (pick + ban)</h4>'
+    +topContest.map(function(r){return mhRow(r.name,r.name,fmtPct(r.v));}).join("")
+    +'<p style="color:var(--muted)">Contest pro calculado do heroStats do OpenDota, atualizado junto com a tabela acima.</p></div>';
   el.innerHTML=h;
 }
-function renderD2PT(){
-  renderD2PTHighlights();
-  var bar=document.getElementById("d2ptPosBar");
+function renderLaneMeta(){
+  renderLaneHighlights();
+  var bar=document.getElementById("lanePosBar");
   if(bar){
-    var bh='<span class="fs-label">Posição</span>';
-    D2PT_POS.forEach(function(pp){ bh+='<button type="button" class="func-chip'+(d2ptPos===pp.id?" active":"")+'" data-dpos="'+pp.id+'">'+pp.label+'</button>'; });
+    var bh='<span class="fs-label">Lane</span>';
+    LANE_META_LANES.forEach(function(lane){
+      bh+='<button type="button" class="func-chip'+(laneMetaLane===lane.id?" active":"")+'" data-lane="'+lane.id+'">'+lane.label+' ('+lane.hint+')</button>';
+    });
     bar.innerHTML=bh;
-    bar.querySelectorAll("[data-dpos]").forEach(function(btn){
-      btn.addEventListener("click",function(){ d2ptPos=btn.getAttribute("data-dpos"); renderD2PT(); });
+    bar.querySelectorAll("[data-lane]").forEach(function(btn){
+      btn.addEventListener("click",function(){ laneMetaLane=+btn.getAttribute("data-lane"); renderLaneMeta(); });
     });
   }
-  var wrap=document.getElementById("d2ptTableWrap"); if(!wrap)return;
-  var pos=D2PT_POS.filter(function(pp){return pp.id===d2ptPos;})[0]||D2PT_POS[0];
-  var rows=pos.rows.slice();
-  var keyIdx={name:0,matches:1,rating:3,wr:4,contest:5}[d2ptSortKey];
+  var wrap=document.getElementById("laneTableWrap"); if(!wrap)return;
+  if(!laneMetaData)return;
+  var rows=laneRowsFor(laneMetaLane).slice();
   rows.sort(function(a,b){
-    var va=a[keyIdx], vb=b[keyIdx];
-    if(typeof va==="string")return d2ptSortDir*va.localeCompare(vb);
-    return d2ptSortDir*(va-vb);
+    if(laneSortKey==="name")return laneSortDir*a.name.localeCompare(b.name);
+    var va=laneSortKey==="wr"?(a.wr||0):laneSortKey==="share"?a.share:laneSortKey==="contest"?(a.contest||0):a.games;
+    var vb=laneSortKey==="wr"?(b.wr||0):laneSortKey==="share"?b.share:laneSortKey==="contest"?(b.contest||0):b.games;
+    return laneSortDir*(va-vb)||(b.games-a.games);
   });
+  rows=rows.slice(0,20);
   function th(key,label){
-    var sorted=d2ptSortKey===key;
-    var arrow=sorted?(d2ptSortDir===-1?" ↓":" ↑"):"";
-    return '<th class="sortable'+(sorted?" sorted":"")+'" data-dsort="'+key+'">'+label+arrow+'</th>';
+    var sorted=laneSortKey===key;
+    var arrow=sorted?(laneSortDir===-1?" ↓":" ↑"):"";
+    return '<th class="sortable'+(sorted?" sorted":"")+'" data-lsort="'+key+'">'+label+arrow+'</th>';
   }
-  var html='<table class="meta-table"><thead><tr><th>#</th>'+th("name","Herói")+th("matches","Matches")+th("rating","Tier + Rating")+th("wr","WR")+th("contest","Contest")+'</tr></thead><tbody>';
+  var html='<table class="meta-table"><thead><tr><th>#</th>'+th("name","Herói")+th("matches","Matches")+th("wr","WR")+th("share","% na lane")+th("contest","Contest pro")+'</tr></thead><tbody>';
   rows.forEach(function(r,i){
-    var wrCls=r[4]>=52?"wr-up":(r[4]<=48?"wr-down":"wr-mid");
-    html+='<tr><td>'+(i+1)+'</td><td><span class="meta-hero">'+faceHTML(r[0],"sm")+'<a href="'+d2ptHeroLink(r[0])+'" target="_blank" rel="noopener">'+esc(r[0])+'</a></span></td>'
-      +'<td>'+fmtN(r[1])+'</td><td style="text-align:right"><span class="mtier mtier-'+r[2]+'">'+r[2]+'</span><strong>'+r[3]+'</strong></td>'
-      +'<td class="'+wrCls+'">'+fmtPct(r[4])+'</td><td>'+fmtPct(r[5])+'</td></tr>';
+    var wrCls=r.wr==null?"wr-mid":(r.wr>=52?"wr-up":(r.wr<=48?"wr-down":"wr-mid"));
+    html+='<tr><td>'+(i+1)+'</td><td><span class="meta-hero">'+faceHTML(r.name,"sm")+'<a href="'+d2ptHeroLink(r.name)+'" target="_blank" rel="noopener">'+esc(r.name)+'</a></span></td>'
+      +'<td>'+fmtN(r.games)+'</td><td class="'+wrCls+'">'+(r.wr==null?"—":fmtPct(r.wr))+'</td><td>'+fmtPct(r.share)+'</td><td>'+(r.contest==null?"—":fmtPct(r.contest))+'</td></tr>';
   });
   html+='</tbody></table>';
   wrap.innerHTML=html;
-  wrap.querySelectorAll("[data-dsort]").forEach(function(t){
+  wrap.querySelectorAll("[data-lsort]").forEach(function(t){
     t.addEventListener("click",function(){
-      var k=t.getAttribute("data-dsort");
-      if(d2ptSortKey===k){ d2ptSortDir*=-1; } else { d2ptSortKey=k; d2ptSortDir=(k==="name")?1:-1; }
-      renderD2PT();
+      var k=t.getAttribute("data-lsort");
+      if(laneSortKey===k){ laneSortDir*=-1; } else { laneSortKey=k; laneSortDir=(k==="name")?1:-1; }
+      renderLaneMeta();
     });
   });
 }
 // ===== Meta — init + gancho na troca de abas =====
 renderMetaChrome();
-renderD2PT();
+renderLaneMeta();
 (function(){
   var ms=document.getElementById("metaSearch");
   if(ms)ms.addEventListener("input",function(){ metaSearch=ms.value||""; renderMetaTable(); });
   var rf=document.getElementById("metaRefresh");
-  if(rf)rf.addEventListener("click",function(){ loadMeta(true); });
+  if(rf)rf.addEventListener("click",function(){ loadMeta(true); loadLaneMeta(true); });
+  var lrf=document.getElementById("laneMetaRefresh");
+  if(lrf)lrf.addEventListener("click",function(){ loadLaneMeta(true); loadMeta(true); });
   var origActivate=activateTab;
-  activateTab=function(id,opts){ origActivate(id,opts); if(id==="meta")loadMeta(false); };
+  activateTab=function(id,opts){ origActivate(id,opts); if(id==="meta"){loadMeta(false); loadLaneMeta(false);} };
   window.__activateTab=activateTab;
-  if(currentTab==="meta")loadMeta(false);
+  if(currentTab==="meta"){loadMeta(false); loadLaneMeta(false);}
 })();
 
 renderAll();renderDraft();
@@ -2794,22 +2888,63 @@ function allPoolTierMap(){
   DATA.pool.forEach(function(t){ t.roles.forEach(function(r){ r.heroes.forEach(function(h){ var k=norm(canon(h.n)); if(!m[k]||(pri[t.id]||0)>(pri[m[k].tier]||0))m[k]={tier:t.id,role:r.role}; }); }); });
   return m;
 }
-function d2ptBestFor(name){
-  var k=norm(canon(name)), best=null;
-  if(typeof D2PT_POS==="undefined")return null;
-  D2PT_POS.forEach(function(pos){ pos.rows.forEach(function(r){ if(norm(canon(r[0]))===k){ if(!best||r[3]>best.rating)best={pos:pos.label,matches:r[1],tier:r[2],rating:r[3],wr:r[4],contest:r[5]}; } }); });
-  return best;
-}
 function odStatsFor(name){
   var src=null;
   try{ src=(typeof metaData!=="undefined"&&metaData)?metaData:null; }catch(e){}
   if(!src){ try{ var c=metaCacheRead(); if(c)src=c.data; }catch(e2){} }
   if(!src)return null;
   var k=norm(canon(name)), found=null;
-  src.forEach(function(h){ if(norm(canon(h.localized_name||""))===k)found=h; });
+  var totalPicks=0,totalDivine=0,totalProPick=0;
+  src.forEach(function(h){
+    if(norm(canon(h.localized_name||""))===k)found=h;
+    for(var i=1;i<=8;i++)totalPicks+=(h[i+"_pick"]||0);
+    totalDivine+=(h["7_pick"]||0);
+    totalProPick+=(h.pro_pick||0);
+  });
   if(!found)return null;
   var p=0,w=0,i; for(i=1;i<=8;i++){ p+=(found[i+"_pick"]||0); w+=(found[i+"_win"]||0); }
-  return {picks:p,wins:w,wr:p>0?(w/p*100):null,proPick:found.pro_pick||0,proWin:found.pro_win||0,proBan:found.pro_ban||0,proWr:(found.pro_pick>0)?(found.pro_win/found.pro_pick*100):null};
+  var estMatches=totalPicks/10, divineMatches=totalDivine/10, proMatches=totalProPick/10;
+  var divinePick=found["7_pick"]||0, divineWin=found["7_win"]||0;
+  return {id:found.id,picks:p,wins:w,wr:p>0?(w/p*100):null,
+    pickRate:estMatches>0?(p/estMatches*100):null,
+    divinePick:divinePick,divineWin:divineWin,divineWr:divinePick>0?(divineWin/divinePick*100):null,
+    divinePickRate:divineMatches>0?(divinePick/divineMatches*100):null,
+    proPick:found.pro_pick||0,proWin:found.pro_win||0,proBan:found.pro_ban||0,
+    proWr:(found.pro_pick>0)?(found.pro_win/found.pro_pick*100):null,
+    proContest:proMatches>0?(((found.pro_pick||0)+(found.pro_ban||0))/proMatches*100):null};
+}
+function fillHeroMeta(name,force){
+  var box=document.getElementById("hsMetaLive");
+  if(!box||box.getAttribute("data-hero")!==name)return;
+  if(force)box.innerHTML='<p class="hs-note">Atualizando pelo OpenDota…</p>';
+  Promise.all([loadMeta(force),loadLaneMeta(force)]).then(function(){
+    var b=document.getElementById("hsMetaLive");
+    if(!b||b.getAttribute("data-hero")!==name)return;
+    var od=odStatsFor(name);
+    if(!od){
+      b.innerHTML='<p class="hs-note">Não consegui buscar os números ao vivo do OpenDota agora (sem conexão?). <button type="button" class="meta-btn" id="hsMetaRefresh">↻ Tentar de novo</button></p>';
+    }else{
+      function row(label,picks,wr,extra){
+        return '<tr><td>'+label+'</td><td>'+fmtN(picks)+'</td><td>'+(wr==null?"—":fmtPct(wr))+'</td><td>'+extra+'</td></tr>';
+      }
+      var h='<div class="hs-scroll"><table class="hs-table"><thead><tr><th>Visão</th><th>Picks</th><th>WR</th><th>Pick rate / Contest</th></tr></thead><tbody>'
+        +row("Pubs (todas as faixas)",od.picks,od.wr,od.pickRate==null?"—":fmtPct(od.pickRate))
+        +row("Divine",od.divinePick,od.divineWr,od.divinePickRate==null?"—":fmtPct(od.divinePickRate))
+        +row("Pro ("+fmtN(od.proBan)+" bans)",od.proPick,od.proWr,od.proContest==null?"—":fmtPct(od.proContest))
+        +'</tbody></table></div>';
+      var lanes=heroLaneRows(od.id);
+      if(lanes.length){
+        h+='<div class="hs-scroll" style="margin-top:8px"><table class="hs-table"><thead><tr><th>Lane</th><th>Matches</th><th>WR</th><th>% do herói</th></tr></thead><tbody>'
+          +lanes.map(function(r){return '<tr><td>'+esc(r.label)+' ('+esc(r.hint)+')</td><td>'+fmtN(r.games)+'</td><td>'+(r.wr==null?"—":fmtPct(r.wr))+'</td><td>'+fmtPct(r.share)+'</td></tr>';}).join("")
+          +'</tbody></table></div>'
+          +'<p class="hs-note" style="margin-top:6px">Lane vem da amostra de partidas analisadas pelo OpenDota — ele não separa posição 1–5 (safe junta pos 1 e 5; off junta pos 3 e 4). Pubs/Divine/Pro vêm do heroStats. Tudo buscado ao abrir a ficha, com cache de até 1h neste aparelho.</p>';
+      }
+      h+='<p class="hs-note" style="margin-top:6px">Fonte: OpenDota ao vivo <button type="button" class="meta-btn" id="hsMetaRefresh">↻ Atualizar agora</button></p>';
+      b.innerHTML=h;
+    }
+    var rb=document.getElementById("hsMetaRefresh");
+    if(rb)rb.addEventListener("click",function(){ fillHeroMeta(name,true); });
+  });
 }
 function fmtDateBR(ts){
   try{ var d=new Date(ts); if(isNaN(d.getTime()))return "—"; return d.toLocaleDateString("pt-BR"); }catch(e){ return "—"; }
@@ -2867,23 +3002,8 @@ function openHeroSheet(rawName){
       +teamHits.map(function(x){return '<span class="hs-chip">🛡 '+esc(x.team)+' • '+esc(x.role)+'</span>';}).join("")
       +playerHits.map(function(x){return '<span class="hs-chip">👤 '+esc(x.player)+' • '+esc(x.role)+'</span>';}).join("")+'</div></div>';
   }
-  // Meta D2PT
-  var d2=d2ptBestFor(name);
-  var allD2=[];
-  if(typeof D2PT_POS!=="undefined")D2PT_POS.forEach(function(pos){ pos.rows.forEach(function(r){ if(norm(canon(r[0]))===norm(name))allD2.push({pos:pos.label,m:r[1],tier:r[2],rating:r[3],wr:r[4],contest:r[5]}); }); });
-  html+='<div class="hs-sec"><h4>Meta — Dota2ProTracker (snapshot 08/12/2026)</h4>';
-  if(allD2.length){
-    html+='<div class="hs-scroll"><table class="hs-table"><thead><tr><th>Posição</th><th>Matches</th><th>Tier/Rating</th><th>WR</th><th>Contest</th></tr></thead><tbody>'
-      +allD2.map(function(r){ return '<tr><td>'+esc(r.pos)+'</td><td>'+fmtN(r.m)+'</td><td><span class="mtier mtier-'+r.tier+'">'+r.tier+'</span><b>'+r.rating+'</b></td><td>'+fmtPct(r.wr)+'</td><td>'+fmtPct(r.contest)+'</td></tr>'; }).join("")+'</tbody></table></div>';
-  } else html+='<p class="hs-note">Fora do Top 20 por posição no snapshot do Dota2ProTracker.</p>';
-  html+='</div>';
-  // Meta OpenDota
-  var od=odStatsFor(name);
-  html+='<div class="hs-sec"><h4>Meta — OpenDota ao vivo</h4>';
-  if(od){
-    html+='<p class="hs-note" style="color:var(--text)">Pubs (todas as faixas): <b>'+fmtN(od.picks)+' picks</b> • WR <b>'+(od.wr==null?"—":fmtPct(od.wr))+'</b><br>Pro: <b>'+fmtN(od.proPick)+' picks</b> • <b>'+fmtN(od.proBan)+' bans</b> • WR <b>'+(od.proWr==null?"—":fmtPct(od.proWr))+'</b></p>';
-  } else html+='<p class="hs-note">Números ao vivo ainda não carregados neste aparelho — abra a aba <b>Meta</b> uma vez (ou toque em Atualizar lá) e a ficha passa a mostrar o OpenDota aqui também.</p>';
-  html+='</div>';
+  // Meta ao vivo (OpenDota): busca ao abrir a ficha, cache de até 1h
+  html+='<div class="hs-sec"><h4>Meta — OpenDota ao vivo</h4><div id="hsMetaLive" data-hero="'+esc(name)+'"><p class="hs-note">Buscando estatísticas ao vivo do OpenDota…</p></div></div>';
   html+='<div class="hs-sec"><h4>Links</h4><div class="hs-links">'
     +'<a class="meta-link" href="'+d2ptHeroLink(name)+'" target="_blank" rel="noopener">Dota2ProTracker — '+esc(name)+' ↗</a>'
     +'<a class="meta-link" href="https://www.opendota.com/heroes" target="_blank" rel="noopener">OpenDota — Heróis ↗</a>'
@@ -2891,6 +3011,7 @@ function openHeroSheet(rawName){
     +'</div></div>';
   body.innerHTML=html;
   ov.classList.add("open");
+  fillHeroMeta(name,false);
   var cb=document.getElementById("heroSheetClose");
   if(cb)cb.addEventListener("click",closeHeroSheet);
 }
@@ -2997,12 +3118,17 @@ function suggestionScore(team,isBan){
       if(s){ var tot=rankTotal({n:name,s:s}); score+=tot/120*18; if(tot>=70)why.push("Notas por função altas no geral (soma "+tot+"/120)"); }
       if(pool){ score+=(pool.tier==="S"?10:pool.tier==="A"?6:2); why.push("Também é Tier "+pool.tier+" — herói forte do meta local de vocês"); }
     }
-    var d2=d2ptBestFor(name);
-    if(d2){ score+=d2.rating/100*15; if(d2.rating>=75)why.push("Meta D2PT forte: rating "+d2.rating+" ("+d2.pos+", Tier "+d2.tier+") • WR "+fmtPct(d2.wr)); }
     var od=odStatsFor(name);
-    if(od&&od.wr!==null&&od.picks>=200){ if(od.wr>=53){ score+=6; why.push("OpenDota ao vivo: WR "+fmtPct(od.wr)+" em "+fmtN(od.picks)+" picks"); } }
+    if(od&&od.wr!==null&&od.picks>=1000){
+      score+=Math.max(-6,Math.min(8,(od.wr-50)*1.2));
+      if(od.wr>=52.5)why.push("Meta ao vivo (OpenDota): WR "+fmtPct(od.wr)+" em "+fmtN(od.picks)+" picks");
+    }
+    if(od&&od.proContest!==null&&od.proContest>=25){
+      score+=Math.min(6,od.proContest/10);
+      why.push("Muito contestado no pro: pick+ban em "+fmtPct(od.proContest)+" das partidas");
+    }
     if(!entry)why.push("sem notas por função — sugestão baseada em pool/meta/counters");
-    if(score>0&&why.length)out.push({name:name,score:score,why:why.slice(0,3),pool:pool,d2:d2});
+    if(score>0&&why.length)out.push({name:name,score:score,why:why.slice(0,3),pool:pool});
   });
   out.sort(function(a,b){ return b.score-a.score||a.name.localeCompare(b.name); });
   return out.slice(0,5);
@@ -3052,12 +3178,11 @@ function renderAnalyzer(){
     var team=teamForTurn(cur), isBan=DRAFT_SEQ[cur][1]==="ban";
     var sugg=suggestionScore(team,isBan);
     html+='<div class="an-sugg"><h4>'+(isBan?"Sugestões de ban":"Sugestões de pick")+' — vez de '+esc(teamName(team))+'</h4>'
-      +'<p class="an-sugg-sub">Combinando Hero Pool S/A, counters, lacunas da comp e meta (D2PT + OpenDota quando carregado). O motivo de cada sugestão está escrito abaixo dela.</p>';
+      +'<p class="an-sugg-sub">Combinando Hero Pool S/A, counters, lacunas da comp e meta ao vivo do OpenDota (quando carregado). O motivo de cada sugestão está escrito abaixo dela.</p>';
     if(sugg.length){
       sugg.forEach(function(sg){
         html+='<div class="an-sugg-row">'+faceHTML(sg.name)+'<div class="sg-main"><span class="sg-name">'+esc(sg.name)
           +(sg.pool?' <span class="ht-tier" style="position:static">★ '+sg.pool.tier+'</span>':"")
-          +(sg.d2?' <span style="font-size:11px;color:#fbbf24">D2PT '+sg.d2.rating+'</span>':"")
           +'</span><div class="sg-why">'+sg.why.map(esc).join(" • ")+'</div></div>'
           +'<button type="button" class="an-use" data-analyzer-use="'+esc(sg.name)+'">'+(isBan?"Banir":"Pickar")+'</button></div>';
       });
@@ -3304,11 +3429,11 @@ function scoutCreateTeamFromHeroes(teamName,teamTag){
   var posCol={carry:0,mid:1,offlane:2,support:3,hardsupport:4}, placed=[], rest=[];
   scoutHeroes.slice(0,15).forEach(function(h){
     var placedPos=null;
-    if(typeof D2PT_POS!=="undefined")D2PT_POS.forEach(function(pos){ if(pos.rows.some(function(r){ return norm(canon(r[0]))===norm(canon(h.name)); }))placedPos=pos.id; });
+    if(typeof HERO_POS_HINTS!=="undefined")HERO_POS_HINTS.forEach(function(pos){ if(pos.heroes.some(function(n){ return norm(canon(n))===norm(canon(h.name)); }))placedPos=pos.id; });
     if(placedPos&&t.cols[posCol[placedPos]].picks.length<5){ t.cols[posCol[placedPos]].picks.push({n:canon(h.name)}); placed.push(h.name); }
     else rest.push(h.name+" ("+h.games+" partidas, WR "+fmtPct(h.wr)+")");
   });
-  t.meta="Importado do OpenDota em "+new Date().toLocaleDateString("pt-BR")+". Heróis mais jogados da equipe distribuídos pela posição do snapshot D2PT."+(rest.length?"\nOutros frequentes: "+rest.join(", "):"");
+  t.meta="Importado do OpenDota em "+new Date().toLocaleDateString("pt-BR")+". Heróis mais jogados da equipe distribuídos pela posição onde costumam aparecer (lista de referência do site)."+(rest.length?"\nOutros frequentes: "+rest.join(", "):"");
   DATA.teams.push(t); activeTeam=DATA.teams.length-1;
   saveData("Equipe "+t.name+" criada com "+placed.length+" heróis posicionados");
   renderAll();
@@ -3536,8 +3661,8 @@ function initFirebaseSync(){
   renderDraft=function(){ _renderDraft(); decorateInfo(); renderAnalyzer(); };
   var _renderMeta=renderMetaTable;
   renderMetaTable=function(){ _renderMeta(); decorateInfo(); };
-  var _renderD2PT=renderD2PT;
-  renderD2PT=function(){ _renderD2PT(); decorateInfo(); };
+  var _renderLaneMeta=renderLaneMeta;
+  renderLaneMeta=function(){ _renderLaneMeta(); decorateInfo(); };
   var _saveData=saveData;
   saveData=function(m){ _saveData(m); syncOnLocalSave(); firebaseOnLocalSave(); };
   var _saveSilent=saveSilent;
